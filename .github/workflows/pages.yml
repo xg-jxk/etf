@@ -1,12 +1,18 @@
 name: 部署 GitHub Pages
 
-# 触发条件：main 分支任何 push 都重新部署（覆盖数据更新 / 文档修改 / 配置变更等场景）
-# 同时支持 workflow_dispatch 手动触发，便于回滚 / 验证
+# 触发条件：main 分支 push、手动触发，或数据抓取工作流完成后重新部署。
 on:
   push:
     branches:
       - main
   workflow_dispatch:
+  workflow_run:
+    workflows:
+      - Fetch ETF Data
+    types:
+      - completed
+    branches:
+      - main
 
 # 部署 Pages 必需的最小权限集：
 #   contents: read  检出代码
@@ -26,6 +32,8 @@ concurrency:
 jobs:
   deploy:
     name: 构建并部署
+    # GITHUB_TOKEN 推送的数据提交不会触发 push 事件；只在抓取工作流成功后部署。
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
