@@ -10,6 +10,7 @@ import json
 import os
 import sys
 import datetime
+import time
 import traceback
 
 # 在 import akshare 之前先抑制 tqdm 进度条
@@ -39,6 +40,14 @@ try:
 except Exception as e:
     print(f"导入 akshare 失败: {e}")
     sys.exit(1)
+
+
+BEIJING_TZ = datetime.timezone(datetime.timedelta(hours=8))
+
+
+def beijing_now() -> datetime.datetime:
+    """返回北京时间，避免 Actions 运行环境的 UTC 日期造成错位。"""
+    return datetime.datetime.now(BEIJING_TZ)
 
 
 # ============================================================
@@ -128,19 +137,38 @@ def match_target(name: str) -> str | None:
     return None
 
 
+def _fetch_exchange_data(exchange: str, fetcher, date_str: str) -> pd.DataFrame:
+    """重试交易所日报请求；接口异常最终抛出，避免把网络故障误判为休市。"""
+    columns = ["基金代码", "基金简称", "基金份额"]
+    attempts = 3
+    for attempt in range(1, attempts + 1):
+        try:
+            df = fetcher()
+            if df is None or len(df) == 0:
+                print(f"[info] {exchange}在 {date_str} 没有日报数据", flush=True)
+                return pd.DataFrame(columns=columns)
+            return df[columns].copy()
+        except Exception as e:
+            detail = str(e)
+            last_error = e
+
+        print(f"[warn] 获取{exchange}数据第 {attempt}/{attempts} 次失败 ({date_str}): {detail}", flush=True)
+        if attempt < attempts:
+            time.sleep(attempt * 2)
+        else:
+            raise RuntimeError(f"获取{exchange} {date_str} 数据连续失败 {attempts} 次") from last_error
+    return pd.DataFrame(columns=columns)
+
+
 def fetch_sse_data(date_str: str) -> pd.DataFrame:
     """
     获取上海证券交易所 ETF 份额日报数据。
     date_str: YYYYMMDD 格式
     返回 DataFrame: 基金代码, 基金简称, 基金份额
     """
-    try:
-        df = ak.fund_etf_scale_sse(date=date_str)
-        if df is not None and len(df) > 0:
-            return df[["基金代码", "基金简称", "基金份额"]].copy()
-    except Exception as e:
-        print(f"[warn] 获取上交所数据失败: {e}")
-    return pd.DataFrame(columns=["基金代码", "基金简称", "基金份额"])
+    return _fetch_exchange_data(
+        "上交所", lambda: ak.fund_etf_scale_sse(date=date_str), date_str
+    )
 
 
 def fetch_szse_data(date_str: str) -> pd.DataFrame:
@@ -149,15 +177,13 @@ def fetch_szse_data(date_str: str) -> pd.DataFrame:
     date_str: YYYYMMDD 格式
     返回 DataFrame: 基金代码, 基金简称, 基金份额
     """
-    try:
-        df = ak.fund_scale_daily_szse(
+    return _fetch_exchange_data(
+        "深交所",
+        lambda: ak.fund_scale_daily_szse(
             start_date=date_str, end_date=date_str, symbol="ETF"
-        )
-        if df is not None and len(df) > 0:
-            return df[["基金代码", "基金简称", "基金份额"]].copy()
-    except Exception as e:
-        print(f"[warn] 获取深交所数据失败: {e}")
-    return pd.DataFrame(columns=["基金代码", "基金简称", "基金份额"])
+        ),
+        date_str,
+    )
 
 
 def fetch_em_spot_data() -> pd.DataFrame:
@@ -268,7 +294,7 @@ def _fetch_nav_history_frame(code: str, start_date: str = None, end_date: str = 
     """兼容 AkShare 新旧 ETF 历史净值接口。日期参数使用 YYYYMMDD。"""
     renamed_api = getattr(ak, "fund_exchange_nav_hist_em", None)
     if callable(renamed_api):
-        end_date = end_date or datetime.datetime.now().strftime("%Y%m%d")
+        end_date = end_date or beijing_now().strftime("%Y%m%d")
         start_date = start_date or "20000101"
         return renamed_api(fund=code, start_date=start_date, end_date=end_date)
     return ak.fund_etf_fund_info_em(fund=code)
@@ -288,7 +314,7 @@ def fetch_target_nav(target: str, date_str: str = None) -> float | None:
         if requested_date:
             df = _fetch_nav_history_frame(code, requested_date, requested_date)
         else:
-            recent_start = (datetime.datetime.now() - datetime.timedelta(days=90)).strftime("%Y%m%d")
+            recent_start = (beijing_now() - datetime.timedelta(days=90)).strftime("%Y%m%d")
             df = _fetch_nav_history_frame(code, recent_start)
         if df is not None and len(df) > 0 and "单位净值" in df.columns:
             if date_str is None:
@@ -321,7 +347,7 @@ def fetch_target_nav_history(target: str, date_keys: list = None) -> dict:
             end_date = max(date_keys).replace("-", "")
         else:
             start_date = "20000101"
-            end_date = datetime.datetime.now().strftime("%Y%m%d")
+            end_date = beijing_now().strftime("%Y%m%d")
         df = _fetch_nav_history_frame(code, start_date, end_date)
         if df is not None and len(df) > 0 and "单位净值" in df.columns and "净值日期" in df.columns:
             df["净值日期"] = pd.to_datetime(df["净值日期"], errors="coerce").dt.strftime("%Y-%m-%d")
@@ -409,7 +435,7 @@ def fetch_daily_data(date_str: str = None) -> dict:
     返回 dict: {标的名称: {"shares": 份额(亿份), "nav": 单位净值, "aum": 资产规模(亿元)}}
     """
     if date_str is None:
-        date_str = datetime.datetime.now().strftime("%Y%m%d")
+        date_str = beijing_now().strftime("%Y%m%d")
 
     print(f"正在获取 {date_str} 的 ETF 份额数据...", flush=True)
 
@@ -417,16 +443,19 @@ def fetch_daily_data(date_str: str = None) -> dict:
     sse_df = fetch_sse_data(date_str)
     szse_df = fetch_szse_data(date_str)
 
+    # 不允许用单一交易所的数据覆盖完整的同日记录。
+    if sse_df.empty and szse_df.empty:
+        print(f"[warn] {date_str} 两个交易所均未返回数据，可能是非交易日；不更新文件", flush=True)
+        return {}
+    if sse_df.empty or szse_df.empty:
+        missing_exchange = "上交所" if sse_df.empty else "深交所"
+        available_exchange = "深交所" if sse_df.empty else "上交所"
+        raise RuntimeError(
+            f"{date_str} 只获取到{available_exchange}数据，{missing_exchange}数据缺失；拒绝保存不完整记录"
+        )
+
     # 合并上交所和深交所数据
     combined_df = pd.concat([sse_df, szse_df], ignore_index=True)
-
-    if len(combined_df) == 0:
-        print("交易所数据获取失败，尝试使用东方财富实时数据...", flush=True)
-        em_df = fetch_em_spot_data()
-        if len(em_df) == 0:
-            print("[error] 所有数据源获取失败！", flush=True)
-            return {}
-        combined_df = em_df
 
     print(f"共获取 {len(combined_df)} 条 ETF 数据", flush=True)
 
@@ -489,7 +518,7 @@ def update_data_file(filepath: str = None, date_str: str = None):
 
     # 获取日期
     if date_str is None:
-        today = datetime.datetime.now()
+        today = beijing_now()
         date_key = today.strftime("%Y-%m-%d")
         date_api = today.strftime("%Y%m%d")
     else:
@@ -509,8 +538,12 @@ def update_data_file(filepath: str = None, date_str: str = None):
         return
 
     # 更新数据
-    data["records"][date_key] = daily_data
-    data["last_update"] = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    existing_record = data["records"].get(date_key, {})
+    if isinstance(existing_record, dict):
+        data["records"][date_key] = {**existing_record, **daily_data}
+    else:
+        data["records"][date_key] = daily_data
+    data["last_update"] = beijing_now().strftime("%Y-%m-%d %H:%M:%S")
 
     # 按日期排序
     sorted_records = dict(sorted(data["records"].items()))
