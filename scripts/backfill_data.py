@@ -31,9 +31,19 @@ fetch_sse_data = fetch_data_mod.fetch_sse_data
 fetch_szse_data = fetch_data_mod.fetch_szse_data
 load_data = fetch_data_mod.load_data
 save_data = fetch_data_mod.save_data
-fetch_target_nav = fetch_data_mod.fetch_target_nav
+fetch_target_nav_history = fetch_data_mod.fetch_target_nav_history
 TARGET_KEYWORDS = fetch_data_mod.TARGET_KEYWORDS
 EXCLUDE_KEYWORDS = fetch_data_mod.EXCLUDE_KEYWORDS
+
+
+def normalize_date(value: str) -> str:
+    """将 YYYY-MM-DD 或 YYYYMMDD 日期统一成交易所 API 所需格式。"""
+    for date_format in ("%Y-%m-%d", "%Y%m%d"):
+        try:
+            return datetime.datetime.strptime(value, date_format).strftime("%Y%m%d")
+        except ValueError:
+            continue
+    raise ValueError(f"无效日期 {value!r}，请使用 YYYY-MM-DD 或 YYYYMMDD 格式")
 
 
 def backfill_szse(start_date: str, end_date: str) -> dict[str, dict[str, float]]:
@@ -130,6 +140,11 @@ def backfill_all(start_date: str, end_date: str, filepath: str = None):
     """
     回填所有历史数据，合并深交所和上交所。
     """
+    start_date = normalize_date(start_date)
+    end_date = normalize_date(end_date)
+    if start_date > end_date:
+        raise ValueError("开始日期不能晚于结束日期")
+
     if filepath is None:
         filepath = os.path.join(
             os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
@@ -149,52 +164,48 @@ def backfill_all(start_date: str, end_date: str, filepath: str = None):
     sse_data = backfill_sse(start_date, end_date)
     print(f"上交所回填完成，获取 {len(sse_data)} 个日期的数据")
 
-    # 合并数据
+    # 合并数据。已存在日期的份额已经是两所合计值，重跑时保留已有标的，
+    # 只补充记录中尚未出现的标的，避免重复累加历史份额。
     print("\n合并数据...")
     data = load_data(filepath)
+    source_dates = sorted(set(szse_data) | set(sse_data))
+    existing_dates = set(data["records"])
+    new_dates = 0
 
-    # 深交所数据先写入
-    for date_key, target_data in szse_data.items():
-        if date_key not in data["records"]:
-            data["records"][date_key] = {}
-        for target, shares in target_data.items():
-            if target not in data["records"][date_key]:
-                data["records"][date_key][target] = {"shares": shares, "nav": None, "aum": None}
+    for date_key in source_dates:
+        combined_targets = set(szse_data.get(date_key, {})) | set(sse_data.get(date_key, {}))
+        date_record = data["records"].setdefault(date_key, {})
+        if date_key not in existing_dates:
+            new_dates += 1
+        for target in combined_targets:
+            if target in date_record:
+                continue
+            shares = szse_data.get(date_key, {}).get(target, 0) + sse_data.get(date_key, {}).get(target, 0)
+            date_record[target] = {"shares": shares, "nav": None, "aum": None}
 
-    # 上交所数据写入
-    for date_key, target_data in sse_data.items():
-        if date_key not in data["records"]:
-            data["records"][date_key] = {}
-        for target, shares in target_data.items():
-            if target in data["records"][date_key]:
-                # 同一标的已有数据，求和
-                existing_shares = data["records"][date_key][target].get("shares", 0)
-                data["records"][date_key][target]["shares"] = existing_shares + shares
-            else:
-                data["records"][date_key][target] = {"shares": shares, "nav": None, "aum": None}
-
-    # 收集所有标的
-    all_targets = set()
-    for date_data in data["records"].values():
-        all_targets.update(date_data.keys())
-
-    # 回填每个标的的净值（从最近一天开始，向前填充）
-    # 注：akshare 的 fund_etf_fund_info_em 只能获取最新净值，无法获取历史净值
-    # 所以这里用最新净值回填所有历史日期（注意：这会有偏差，但仍是合理估算）
-    print(f"\n回填 {len(all_targets)} 个标的的单位净值...")
-    target_navs = {}
-    for target in sorted(all_targets):
-        nav = fetch_target_nav(target)
-        if nav is not None:
-            target_navs[target] = round(nav, 4)
-            print(f"  {target}: {round(nav, 4)}")
-
-    for date_key, date_data in data["records"].items():
-        for target, rec in date_data.items():
-            if target in target_navs and rec.get("nav") is None:
-                rec["nav"] = target_navs[target]
+    # 用代表 ETF 的历史净值填补/校正所选日期的净值，避免把当前净值
+    # 错误地套到所有历史日期。已存在的份额保持不变。
+    date_keys_to_refresh = [date_key for date_key in source_dates if date_key in data["records"]]
+    targets_to_refresh = {
+        target
+        for date_key in date_keys_to_refresh
+        for target in data["records"][date_key]
+    }
+    print(f"\n回填 {len(targets_to_refresh)} 个标的在所选日期内的历史净值...")
+    for target in sorted(targets_to_refresh):
+        nav_history = fetch_target_nav_history(target, date_keys_to_refresh)
+        for date_key, nav in nav_history.items():
+            rec = data["records"].get(date_key, {}).get(target)
+            if rec is not None:
+                rec["nav"] = round(nav, 4)
                 if rec.get("shares") is not None:
-                    rec["aum"] = round(rec["shares"] * target_navs[target], 2)
+                    rec["aum"] = round(rec["shares"] * rec["nav"], 2)
+
+    all_targets = {
+        target
+        for date_data in data["records"].values()
+        for target in date_data
+    }
 
     # 按日期排序
     sorted_records = dict(sorted(data["records"].items()))
@@ -205,6 +216,7 @@ def backfill_all(start_date: str, end_date: str, filepath: str = None):
 
     print(f"\n回填完成！")
     print(f"  总日期数: {total_dates}")
+    print(f"  新增日期: {new_dates}（已有份额不重复累加）")
     print(f"  覆盖标的: {sorted(all_targets)}")
 
     save_data(filepath, data)
@@ -212,16 +224,20 @@ def backfill_all(start_date: str, end_date: str, filepath: str = None):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) >= 3:
-        start = sys.argv[1]
-        end = sys.argv[2]
-    elif len(sys.argv) == 2:
-        start = sys.argv[1]
-        end = datetime.datetime.now().strftime("%Y%m%d")
-    else:
+    if len(sys.argv) == 3:
+        start, end = sys.argv[1], sys.argv[2]
+    elif len(sys.argv) == 1:
         end = datetime.datetime.now().strftime("%Y%m%d")
         start_dt = datetime.datetime.now() - datetime.timedelta(days=90)
         start = start_dt.strftime("%Y%m%d")
         print(f"未指定日期范围，默认回填最近3个月: {start} ~ {end}")
+    else:
+        print("用法: python scripts/backfill_data.py <开始日期> <结束日期>")
+        print("日期格式: YYYY-MM-DD 或 YYYYMMDD")
+        sys.exit(2)
 
-    backfill_all(start, end)
+    try:
+        backfill_all(start, end)
+    except ValueError as e:
+        print(f"日期参数错误: {e}")
+        sys.exit(2)

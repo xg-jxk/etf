@@ -91,6 +91,82 @@
             color: #fff;
         }
 
+        /* 日期区间查询 */
+        .date-range-filter {
+            flex: 1 0 100%;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px 18px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid #eef2f6;
+        }
+        .date-range-heading {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 4px 12px;
+        }
+        .date-range-coverage,
+        .date-range-summary {
+            color: #8a9ab8;
+            font-size: 12px;
+        }
+        .date-range-fields {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .date-range-field {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #667085;
+            font-size: 12px;
+        }
+        .date-range-field input {
+            min-height: 34px;
+            padding: 5px 8px;
+            border: 1px solid #d0d7de;
+            border-radius: 6px;
+            background: #fff;
+            color: #1a2332;
+            font: inherit;
+            font-size: 12px;
+        }
+        .date-range-field input:focus {
+            outline: 2px solid rgba(52, 152, 219, 0.35);
+            border-color: #3498db;
+            outline-offset: 1px;
+        }
+        .date-range-action {
+            min-height: 34px;
+            padding: 6px 14px;
+            border: 1px solid #d0d7de;
+            border-radius: 6px;
+            background: #fff;
+            color: #1a2332;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s;
+        }
+        .date-range-action:hover { background: #e8edf3; }
+        .date-range-action.primary {
+            border-color: #1a2332;
+            background: #1a2332;
+            color: #fff;
+        }
+        .date-range-action.primary:hover { background: #2d3a4a; }
+        .date-range-message {
+            flex: 1 0 100%;
+            min-height: 0;
+            color: #667085;
+            font-size: 12px;
+        }
+        .date-range-message:empty { display: none; }
+        .date-range-message.is-error { color: #c0392b; }
+
         /* 图表容器 */
         .chart-section {
             background: #fff;
@@ -303,6 +379,11 @@
             .chart-container, .chart-container.tall { height: 300px; }
             .data-table { font-size: 11px; }
             .data-table th, .data-table td { padding: 4px; }
+            .date-range-filter { align-items: flex-start; }
+            .date-range-heading { flex: 1 0 100%; }
+            .date-range-fields { width: 100%; }
+            .date-range-field { flex: 1 1 150px; }
+            .date-range-field input { width: 100%; min-width: 0; }
         }
 
         /* 导出按钮 */
@@ -366,6 +447,27 @@
 
     <!-- 控制面板 -->
     <div id="controlPanel" class="control-panel" style="display:none;">
+        <div class="date-range-filter" aria-label="数据日期范围查询">
+            <div class="date-range-heading">
+                <span class="control-label">查询区间</span>
+                <span id="dateRangeCoverage" class="date-range-coverage">正在读取可用日期...</span>
+            </div>
+            <div class="date-range-fields">
+                <label class="date-range-field" for="dateRangeStart">
+                    <span>开始</span>
+                    <input id="dateRangeStart" type="date" aria-label="开始日期">
+                </label>
+                <span aria-hidden="true" class="date-range-coverage">至</span>
+                <label class="date-range-field" for="dateRangeEnd">
+                    <span>结束</span>
+                    <input id="dateRangeEnd" type="date" aria-label="结束日期">
+                </label>
+                <button class="date-range-action primary" id="applyDateRangeBtn" type="button">查询</button>
+                <button class="date-range-action" id="resetDateRangeBtn" type="button">重置</button>
+            </div>
+            <div id="dateRangeSummary" class="date-range-summary" aria-live="polite"></div>
+            <div id="dateRangeMessage" class="date-range-message" role="status" aria-live="polite"></div>
+        </div>
         <div class="control-group">
             <span class="control-label">指标：</span>
             <div class="btn-group" id="metricGroup">
@@ -540,6 +642,8 @@ const CATEGORY_LABEL = {
 let rawData = null;
 let dates = [];
 let targets = [];
+let selectedStartDate = '';
+let selectedEndDate = '';
 let currentCategory = "all";
 let currentMetric = "aum";
 let currentPeriod = "day";      // 全局（用于瀑布图等）
@@ -560,7 +664,10 @@ const METRIC_CONFIG = {
 function getMetricConfig() { return METRIC_CONFIG[currentMetric]; }
 
 function getDateRange() {
-    return dates;  // 默认返回全部日期
+    return dates.filter(date =>
+        (!selectedStartDate || date >= selectedStartDate) &&
+        (!selectedEndDate || date <= selectedEndDate)
+    );
 }
 
 function getFilteredTargets() {
@@ -676,14 +783,112 @@ function showUI() {
      'waterfallSection', 'tableSection', 'detailSection'].forEach(id => {
         document.getElementById(id).style.display = '';
     });
-    document.getElementById('updateTime').textContent = '最后更新: ' + (rawData.last_update || '未知');
+    document.getElementById('updateTime').textContent = '数据文件更新时间: ' + (rawData.last_update || '未知');
+    initializeDateRangeControls();
     initControls();
+}
+
+function initializeDateRangeControls() {
+    const startInput = document.getElementById('dateRangeStart');
+    const endInput = document.getElementById('dateRangeEnd');
+    const coverage = document.getElementById('dateRangeCoverage');
+    const applyButton = document.getElementById('applyDateRangeBtn');
+    const resetButton = document.getElementById('resetDateRangeBtn');
+
+    if (dates.length === 0) {
+        coverage.textContent = '当前数据没有可查询的日期';
+        startInput.disabled = true;
+        endInput.disabled = true;
+        applyButton.disabled = true;
+        resetButton.disabled = true;
+        return;
+    }
+
+    const firstDate = dates[0];
+    const lastDate = dates[dates.length - 1];
+    selectedStartDate = firstDate;
+    selectedEndDate = lastDate;
+    [startInput, endInput].forEach(input => {
+        input.min = firstDate;
+        input.max = lastDate;
+    });
+    startInput.value = firstDate;
+    endInput.value = lastDate;
+    coverage.textContent = `数据覆盖 ${firstDate} 至 ${lastDate} · ${dates.length} 个交易日`;
+    updateDateRangeSummary();
+}
+
+function updateDateRangeSummary() {
+    const range = getDateRange();
+    const summary = document.getElementById('dateRangeSummary');
+    if (range.length === 0) {
+        summary.textContent = '当前区间没有可查询的交易日';
+        return;
+    }
+    summary.textContent = `当前查询 ${selectedStartDate} 至 ${selectedEndDate} · ${range.length} 个交易日`;
+}
+
+function showDateRangeMessage(message, isError = false) {
+    const messageElement = document.getElementById('dateRangeMessage');
+    messageElement.textContent = message;
+    messageElement.classList.toggle('is-error', isError);
+}
+
+function applyDateRange() {
+    const startInput = document.getElementById('dateRangeStart');
+    const endInput = document.getElementById('dateRangeEnd');
+    const startDate = startInput.value;
+    const endDate = endInput.value;
+
+    if (!startDate || !endDate) {
+        showDateRangeMessage('请选择开始和结束日期。', true);
+        return;
+    }
+    if (startDate > endDate) {
+        showDateRangeMessage('开始日期不能晚于结束日期。', true);
+        return;
+    }
+    if (startDate < dates[0] || endDate > dates[dates.length - 1]) {
+        showDateRangeMessage(`可查询范围为 ${dates[0]} 至 ${dates[dates.length - 1]}。`, true);
+        return;
+    }
+
+    const matchingDates = dates.filter(date => date >= startDate && date <= endDate);
+    if (matchingDates.length === 0) {
+        showDateRangeMessage('所选区间没有可查询的交易日。', true);
+        return;
+    }
+
+    selectedStartDate = startDate;
+    selectedEndDate = endDate;
+    showDateRangeMessage('');
+    updateDateRangeSummary();
+    renderAll();
+}
+
+function resetDateRange() {
+    if (dates.length === 0) return;
+    selectedStartDate = dates[0];
+    selectedEndDate = dates[dates.length - 1];
+    document.getElementById('dateRangeStart').value = selectedStartDate;
+    document.getElementById('dateRangeEnd').value = selectedEndDate;
+    showDateRangeMessage('');
+    updateDateRangeSummary();
+    renderAll();
 }
 
 // ============================================================
 // 控件
 // ============================================================
 function initControls() {
+    document.getElementById('applyDateRangeBtn').addEventListener('click', applyDateRange);
+    document.getElementById('resetDateRangeBtn').addEventListener('click', resetDateRange);
+    [document.getElementById('dateRangeStart'), document.getElementById('dateRangeEnd')].forEach(input => {
+        input.addEventListener('keydown', event => {
+            if (event.key === 'Enter') applyDateRange();
+        });
+    });
+
     document.querySelectorAll('#metricGroup .btn').forEach(btn => {
         btn.addEventListener('click', () => {
             document.querySelectorAll('#metricGroup .btn').forEach(b => b.classList.remove('active'));
@@ -759,8 +964,10 @@ function renderKPIs() {
             if (prev) totalPrev += prev[currentMetric] || 0;
         }
     }
-    const totalChange = totalLatest - totalPrev;
-    const totalChangePct = totalPrev !== 0 ? (totalChange / totalPrev * 100) : 0;
+    const totalChange = range.length >= 2 ? totalLatest - totalPrev : null;
+    const totalChangePct = totalChange !== null && totalPrev !== 0
+        ? (totalChange / totalPrev * 100)
+        : 0;
 
     // KPI 2: 净流入（最近一个交易日）
     let dailyInflow = 0, dailyOutflow = 0;
@@ -780,23 +987,23 @@ function renderKPIs() {
     const netFlow = dailyInflow - dailyOutflow;
 
     // KPI 3: 期内累计变化
-    const periodLabel = '全部时间';
+    const periodLabel = '所选区间';
     const periodStart = range[0];
     const periodEnd = range[range.length-1];
 
     row.innerHTML = `
-        <div class="kpi-card ${totalChange > 0 ? 'up' : (totalChange < 0 ? 'down' : '')}">
+        <div class="kpi-card ${totalChange === null ? '' : (totalChange > 0 ? 'up' : (totalChange < 0 ? 'down' : ''))}">
             <div class="label">总${cfg.label}（${CATEGORY_LABEL[currentCategory]}）</div>
             <div class="value">${totalLatest.toFixed(2)} ${cfg.unit}</div>
-            <div class="change ${totalChange > 0 ? 'up' : (totalChange < 0 ? 'down' : '')}">
-                ${totalChange >= 0 ? '+' : ''}${totalChange.toFixed(2)} ${cfg.unit} (${totalChangePct >= 0 ? '+' : ''}${totalChangePct.toFixed(2)}%)
+            <div class="change ${totalChange === null ? '' : (totalChange > 0 ? 'up' : (totalChange < 0 ? 'down' : ''))}">
+                ${totalChange === null ? '单日区间无可比变化' : `${totalChange >= 0 ? '+' : ''}${totalChange.toFixed(2)} ${cfg.unit} (${totalChangePct >= 0 ? '+' : ''}${totalChangePct.toFixed(2)}%)`}
             </div>
             <div class="change">${periodLabel} (${periodStart} ~ ${periodEnd})</div>
         </div>
         <div class="kpi-card ${netFlow > 0 ? 'up' : (netFlow < 0 ? 'down' : '')}">
-            <div class="label">最近交易日 净流入</div>
-            <div class="value">${netFlow >= 0 ? '+' : ''}${netFlow.toFixed(2)} ${cfg.unit}</div>
-            <div class="change">流入 ${dailyInflow.toFixed(2)} | 流出 ${dailyOutflow.toFixed(2)}</div>
+            <div class="label">${range.length >= 2 ? '所选区间末日 净流入' : '净流入（需至少2个交易日）'}</div>
+            <div class="value">${range.length >= 2 ? `${netFlow >= 0 ? '+' : ''}${netFlow.toFixed(2)} ${cfg.unit}` : '--'}</div>
+            <div class="change">${range.length >= 2 ? `流入 ${dailyInflow.toFixed(2)} | 流出 ${dailyOutflow.toFixed(2)}` : '单日区间无法计算日变化'}</div>
         </div>
         <div class="kpi-card">
             <div class="label">覆盖标的数</div>
@@ -805,7 +1012,7 @@ function renderKPIs() {
         </div>
         <div class="kpi-card">
             <div class="label">${currentPeriod === 'day' ? '日' : (currentPeriod === 'week' ? '周' : '月')}均${cfg.short}变化</div>
-            <div class="value">${(totalChange / Math.max(1, range.length - 1)).toFixed(4)}</div>
+            <div class="value">${totalChange === null ? '--' : (totalChange / Math.max(1, range.length - 1)).toFixed(4)}</div>
             <div class="change">${cfg.unit}/${currentPeriod === 'day' ? '日' : (currentPeriod === 'week' ? '周' : '月')}</div>
         </div>
     `;
@@ -1433,7 +1640,7 @@ function renderWaterfall() {
     const colors = values.map(v => v > 0 ? '#e74c3c' : (v < 0 ? '#27ae60' : '#999'));
 
     // 计算 Y 轴范围（对称）
-    const maxAbs = Math.max(...values.map(Math.abs)) * 1.1;
+    const maxAbs = Math.max(0.01, ...values.map(Math.abs)) * 1.1;
 
     charts.waterfall.setOption({
         tooltip: {
@@ -1874,7 +2081,7 @@ function exportCSV() {
     // 加 UTF-8 BOM 让 Excel 正确识别中文
     const bom = '\uFEFF';
     const blob = new Blob([bom + csv], { type: 'text/csv;charset=utf-8' });
-    triggerDownload(blob, `${buildFilename([currentMetric, currentCategory, 'detail'])}.csv`);
+    triggerDownload(blob, `${buildFilename([currentMetric, currentCategory, selectedStartDate, selectedEndDate, 'detail'])}.csv`);
 }
 
 // 导出单个图表为 PNG

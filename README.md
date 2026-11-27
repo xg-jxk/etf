@@ -86,7 +86,7 @@
 | 数据格式 | JSON（前端直接 `fetch` 加载，无需后端） |
 | 前端可视化 | 原生 HTML + CSS + JavaScript + [ECharts 5](https://echarts.apache.org/)（CDN 引入） |
 | 部署托管 | GitHub Pages（`docs/` 目录） |
-| 签名 | GPG 签名提交（`-s -S`） |
+| 提交 | GitHub Actions 自动提交数据更新，并附 DCO sign-off |
 
 ---
 
@@ -127,8 +127,8 @@ pip install -r scripts/requirements.txt
 # 抓取当日数据
 python scripts/fetch_data.py
 
-# 回填历史数据
-python scripts/backfill_data.py
+# 回填指定日期范围（支持 YYYY-MM-DD 或 YYYYMMDD）
+python scripts/backfill_data.py 2020-01-01 2026-11-27
 ```
 
 数据输出到 `docs/data/etf_shares.json`，格式示例：
@@ -172,13 +172,15 @@ python -m http.server 8000
 工作流定义在 [`.github/workflows/fetch_data.yml`](.github/workflows/fetch_data.yml)：
 
 - **触发时间**：每日北京时间 16:40（UTC 08:40）`cron: '40 8 * * 1-5'`
-- **支持手动触发**：`workflow_dispatch`
+- **支持手动触发**：选择 `daily` 更新最近数据，或选择 `backfill` 并填写开始/结束日期回填历史数据
 - **执行步骤**：
   1. 检出代码
   2. 安装 Python 3.13
   3. 安装依赖
   4. 运行 `fetch_data.py`
   5. 自动提交 `docs/data/etf_shares.json` 并推送
+
+要扩展网站可查询的历史区间：进入仓库的 `Actions` → `Fetch ETF Data` → `Run workflow`，选择 `backfill`，填写 `start_date` 和 `end_date`（格式 `YYYY-MM-DD`）。工作流完成并提交 JSON 后，GitHub Pages 会重新部署；日期选择器会根据新增记录自动扩展可查询范围。回填区间越长，任务运行时间越长。
 
 ### 7.2 GitHub Actions 自动部署 Pages
 
