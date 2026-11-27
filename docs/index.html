@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ETF 资金流向追踪 - 宽基ETF份额与资产规模变化</title>
+    <title>宽基 ETF 份额变化观察</title>
     <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -181,8 +181,71 @@
             margin-bottom: 4px;
             color: #1a2332;
             display: flex;
-            justify-content: space-between;
             align-items: center;
+            gap: 8px;
+        }
+        .chart-title-main { display: inline-flex; align-items: center; min-width: 0; gap: 2px; }
+        .chart-help-wrap { position: relative; display: inline-flex; flex: 0 0 auto; margin-left: 2px; vertical-align: middle; z-index: 8; }
+        .chart-help-trigger {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 18px;
+            height: 18px;
+            padding: 0;
+            border: 1px solid #9aa7b5;
+            border-radius: 50%;
+            background: #f4f7fa;
+            color: #627184;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            line-height: 1;
+            cursor: help;
+        }
+        .chart-help-trigger:hover,
+        .chart-help-trigger:focus-visible,
+        .chart-help-wrap.is-open .chart-help-trigger {
+            border-color: #3498db;
+            background: #eaf5fc;
+            color: #17699d;
+            outline: none;
+        }
+        .chart-help-tooltip {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            width: min(320px, calc(100vw - 40px));
+            padding: 10px 12px;
+            border-radius: 8px;
+            background: #1e2937;
+            box-shadow: 0 8px 24px rgba(16, 24, 40, 0.22);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 400;
+            line-height: 1.65;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: translateY(-3px);
+            transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s;
+        }
+        .chart-help-tooltip::before {
+            content: "";
+            position: absolute;
+            left: 7px;
+            bottom: 100%;
+            border: 6px solid transparent;
+            border-bottom-color: #1e2937;
+        }
+        .chart-help-wrap:hover .chart-help-tooltip,
+        .chart-help-wrap:focus-within .chart-help-tooltip,
+        .chart-help-wrap.is-open .chart-help-tooltip {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
         }
         .chart-subtitle {
             font-size: 12px;
@@ -209,9 +272,54 @@
             color: #4a5568;
             margin-top: 16px;
             margin-bottom: 8px;
-            padding-left: 4px;
+            padding: 0 0 0 4px;
             border-left: 3px solid #3498db;
+            display: flex;
+            align-items: center;
+            gap: 4px;
         }
+        .chart-sub-label .export-btn { margin-left: auto; }
+        .chart-title-row .chart-title { justify-content: flex-start; }
+        .metric-explainer { flex: 1 0 100%; color: #667085; font-size: 12px; margin-top: -8px; }
+        .date-presets { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .date-presets-label { color: #667085; font-size: 12px; }
+        .date-preset-btn {
+            min-height: 30px;
+            padding: 4px 10px;
+            border: 1px solid #d0d7de;
+            border-radius: 16px;
+            background: #fff;
+            color: #475467;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .date-preset-btn:hover { border-color: #3498db; color: #17699d; }
+        .date-preset-btn.active { border-color: #1a2332; background: #1a2332; color: #fff; }
+        .deep-analysis {
+            margin: 20px 0;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            background: #fff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        .deep-analysis > summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 14px 18px;
+            color: #1a2332;
+            cursor: pointer;
+            list-style: none;
+            font-weight: 600;
+        }
+        .deep-analysis > summary::-webkit-details-marker { display: none; }
+        .deep-analysis > summary::after { content: "＋"; color: #667085; font-size: 16px; }
+        .deep-analysis[open] > summary::after { content: "－"; }
+        .deep-analysis-summary-note { color: #8a9ab8; font-size: 12px; font-weight: 400; margin-left: auto; }
+        .deep-analysis-content { padding: 0 16px 4px; border-top: 1px solid #eef2f6; }
+        .deep-analysis-content .chart-section { box-shadow: none; padding: 18px 2px; margin-bottom: 4px; }
         .small-multiples-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
@@ -369,12 +477,13 @@
             gap: 6px;
             font-size: 11px;
             color: #8a9ab8;
-            margin-left: 8px;
+            margin-left: auto;
         }
         .legend-info .up { color: #e74c3c; }
         .legend-info .down { color: #27ae60; }
 
         @media (max-width: 768px) {
+            body { overflow-x: clip; }
             .header h1 { font-size: 20px; }
             .chart-container, .chart-container.tall { height: 300px; }
             .data-table { font-size: 11px; }
@@ -384,6 +493,12 @@
             .date-range-fields { width: 100%; }
             .date-range-field { flex: 1 1 150px; }
             .date-range-field input { width: 100%; min-width: 0; }
+            .date-presets { width: 100%; }
+            .chart-grid { grid-template-columns: minmax(0, 1fr); }
+            .chart-card { min-width: 0; }
+            .deep-analysis > summary { align-items: flex-start; flex-wrap: wrap; }
+            .deep-analysis-summary-note { order: 2; flex: 1 0 100%; margin-left: 0; }
+            .chart-help-tooltip { width: min(280px, calc(100vw - 32px)); }
         }
 
         /* 导出按钮 */
@@ -430,8 +545,8 @@
 <body>
 
 <div class="header">
-    <h1>📊 ETF 资金流向追踪</h1>
-    <p>宽基ETF每日份额与资产规模变化 | 透视"国家队"持仓动向</p>
+    <h1>📊 宽基 ETF 份额变化观察</h1>
+    <p>通过 ETF 份额增减观察市场动向；数据不识别买方身份</p>
     <div class="update-time" id="updateTime">加载中...</div>
 </div>
 
@@ -452,6 +567,14 @@
                 <span class="control-label">查询区间</span>
                 <span id="dateRangeCoverage" class="date-range-coverage">正在读取可用日期...</span>
             </div>
+            <div class="date-presets" role="group" aria-label="常用交易日区间">
+                <span class="date-presets-label">快捷：</span>
+                <button class="date-preset-btn" type="button" data-range-preset="5">近5日</button>
+                <button class="date-preset-btn active" type="button" data-range-preset="20">近20日</button>
+                <button class="date-preset-btn" type="button" data-range-preset="60">近60日</button>
+                <button class="date-preset-btn" type="button" data-range-preset="250">近1年</button>
+                <button class="date-preset-btn" type="button" data-range-preset="all">全部</button>
+            </div>
             <div class="date-range-fields">
                 <label class="date-range-field" for="dateRangeStart">
                     <span>开始</span>
@@ -463,7 +586,7 @@
                     <input id="dateRangeEnd" type="date" aria-label="结束日期">
                 </label>
                 <button class="date-range-action primary" id="applyDateRangeBtn" type="button">查询</button>
-                <button class="date-range-action" id="resetDateRangeBtn" type="button">重置</button>
+                <button class="date-range-action" id="resetDateRangeBtn" type="button">恢复近20日</button>
             </div>
             <div id="dateRangeSummary" class="date-range-summary" aria-live="polite"></div>
             <div id="dateRangeMessage" class="date-range-message" role="status" aria-live="polite"></div>
@@ -471,10 +594,11 @@
         <div class="control-group">
             <span class="control-label">指标：</span>
             <div class="btn-group" id="metricGroup">
-                <button class="btn active" data-metric="aum">资产规模</button>
-                <button class="btn" data-metric="shares">份额</button>
+                <button class="btn" data-metric="aum">资产规模</button>
+                <button class="btn active" data-metric="shares">份额</button>
             </div>
         </div>
+        <div class="metric-explainer" id="metricExplainer" aria-live="polite"></div>
         <div class="export-bar">
             <button class="export-btn" id="exportCsvBtn" title="导出当前过滤后的全部数据为 CSV">
                 📥 导出 CSV
@@ -487,24 +611,36 @@
 
     <!-- 分类筛选 -->
     <div id="categoryArea" class="category-tabs" style="display:none;">
-        <div class="category-tab active" data-category="all">全部</div>
-        <div class="category-tab" data-category="宽基">宽基指数</div>
+        <div class="category-tab" data-category="all">全部</div>
+        <div class="category-tab active" data-category="宽基">宽基指数</div>
         <div class="category-tab" data-category="科创">科创系列</div>
         <div class="category-tab" data-category="商品">商品ETF</div>
         <div class="category-tab" data-category="行业">行业主题</div>
         <div class="category-tab" data-category="机器人">机器人</div>
     </div>
 
-    <!-- 累计净流入排行（瀑布图替代） -->
+    <!-- 核心图表：每日份额变化 -->
+    <div id="waterfallSection" class="chart-section" style="display:none;">
+        <div class="chart-title-row">
+            <div class="title-text">
+                <div class="chart-title" id="waterfallTitle">
+                    <span class="chart-title-main" id="waterfallTitleText">每日份额变化</span>
+                    <span data-chart-help="waterfall"></span>
+                </div>
+                <div class="chart-subtitle" id="waterfallSubtitle">展示所选标的每日份额净变化，悬停查看分项。</div>
+            </div>
+            <button class="export-btn" data-export-chart="waterfall" title="保存为 PNG">🖼️ 图片</button>
+        </div>
+        <div class="chart-container tall" id="waterfallChart"></div>
+    </div>
+
+    <!-- 区间变化排行 -->
     <div id="flowSection" class="chart-section" style="display:none;">
         <div class="chart-title-row">
             <div class="title-text">
                 <div class="chart-title" id="flowTitle">
-                    累计净流入排行
-                    <span class="legend-info">
-                        <span class="up">▲ 流入(申购)</span>
-                        <span class="down">▼ 流出(赎回)</span>
-                    </span>
+                    <span class="chart-title-main" id="flowTitleText">区间份额变化排行</span>
+                    <span data-chart-help="flow"></span>
                 </div>
                 <div class="chart-subtitle" id="flowSubtitle"></div>
             </div>
@@ -513,11 +649,20 @@
         <div class="chart-container" id="flowChart"></div>
     </div>
 
+    <details id="deepAnalysis" class="deep-analysis">
+        <summary>
+            <span>深入分析</span>
+            <span class="deep-analysis-summary-note">热图 · 每期贡献 · 个体走势 · 数据明细</span>
+        </summary>
+        <div class="deep-analysis-content">
     <!-- 资产规模结构：仅保留强度热图 -->
     <div id="mainChartSection" class="chart-section" style="display:none;">
         <div class="chart-header">
             <div>
-                <div class="chart-title" id="mainChartTitle">资产规模结构与走势</div>
+                <div class="chart-title" id="mainChartTitle">
+                    <span class="chart-title-main" id="mainChartTitleText">份额结构与走势</span>
+                    <span data-chart-help="heatmap"></span>
+                </div>
                 <div class="chart-subtitle" id="mainChartSubtitle"></div>
             </div>
             <div class="chart-controls-inline">
@@ -535,39 +680,35 @@
 
         <!-- 强度热图 -->
         <div class="chart-sub-label">
-            🔥 强度热图 · 品类×时间 矩阵（颜色越深=规模越大）
+            <span>🔥 结构热图 · 标的×时间</span>
+            <span data-chart-help="heatmap"></span>
             <button class="export-btn" data-export-chart="heatmap" style="float:right;margin-left:auto;font-size:11px;padding:3px 8px;" title="保存为 PNG">🖼️ 图片</button>
         </div>
         <div class="chart-container tall" id="heatmapChart"></div>
 
         <!-- 日变化贡献图 -->
         <div class="chart-sub-label">
-            📈 每日净变化贡献 · Top 10 堆叠柱状
+            <span>📈 每日变化贡献 · Top 10</span>
+            <span data-chart-help="mainChange"></span>
             <button class="export-btn" data-export-chart="mainChange" style="float:right;margin-left:auto;font-size:11px;padding:3px 8px;" title="保存为 PNG">🖼️ 图片</button>
         </div>
         <div class="chart-container" id="mainChangeChart"></div>
 
         <!-- 辅图：全标的 small multiples -->
-        <div class="chart-sub-label">📉 个体走势 · 小型多图（点击放大）</div>
-        <div class="small-multiples-grid" id="smallMultiplesGrid"></div>
-    </div>
-
-    <!-- 每日净变化瀑布图：按日期展示所有标的的净流入/流出 -->
-    <div id="waterfallSection" class="chart-section" style="display:none;">
-        <div class="chart-title-row">
-            <div class="title-text">
-                <div class="chart-title" id="waterfallTitle">每日净流入/流出瀑布图</div>
-                <div class="chart-subtitle" id="waterfallSubtitle">每个柱子代表一个交易日，颜色深度反映净流入/流出规模。点击柱子查看当日明细。</div>
-            </div>
-            <button class="export-btn" data-export-chart="waterfall" title="保存为 PNG">🖼️ 图片</button>
+        <div class="chart-sub-label">
+            <span>📉 个体趋势 · 小型多图</span>
+            <span data-chart-help="smallMultiples"></span>
         </div>
-        <div class="chart-container tall" id="waterfallChart"></div>
+        <div class="small-multiples-grid" id="smallMultiplesGrid"></div>
     </div>
 
     <!-- 详细数据表（带 Sparkline） -->
     <div id="tableSection" class="chart-section" style="display:none;">
-        <div class="chart-title">详细数据表（点击列名排序）</div>
-        <div class="chart-subtitle">每行包含该标的的迷你趋势图(Sparkline)，便于一眼看出资金流向</div>
+        <div class="chart-title">
+            <span class="chart-title-main">详细数据表</span>
+            <span data-chart-help="table"></span>
+        </div>
+        <div class="chart-subtitle">可点击列名排序；包含当前筛选标的的最新值与区间变化。</div>
         <div style="overflow-x:auto; max-height:600px; overflow-y:auto;">
             <table class="data-table" id="dataTable">
                 <thead id="tableHead"></thead>
@@ -578,11 +719,13 @@
 
     <!-- 各标的详细图 -->
     <div id="detailSection" class="chart-grid" style="display:none;"></div>
+        </div>
+    </details>
 </div>
 
 <div class="footer">
-    数据来源：上海证券交易所 & 深圳证券交易所 ETF份额日报 + 东方财富（用于计算AUM） | 每日 16:40 (北京时间) 自动更新<br>
-    同一标的不同基金公司的ETF份额已合并求和 | 涨=红 跌=绿（中国股市惯例） | 仅供研究参考
+    数据来源：上海证券交易所 & 深圳证券交易所 ETF 份额日报 + 东方财富净值 | 工作日 16:40 (北京时间) 自动更新<br>
+    红色=份额/规模增加，绿色=减少；份额数据汇总不识别资金主体 | 仅供研究参考
 </div>
 
 <script>
@@ -644,14 +787,16 @@ let dates = [];
 let targets = [];
 let selectedStartDate = '';
 let selectedEndDate = '';
-let currentCategory = "all";
-let currentMetric = "aum";
+let currentCategory = "宽基";
+let currentMetric = "shares";
 let currentPeriod = "day";      // 全局（用于瀑布图等）
 let currentMainPeriod = "day";  // 仅主图趋势对比使用
 let currentMainMode = "pct";    // 主图显示模式：pct=百分比, abs=绝对值
 let charts = {};
 let tableSortKey = 'cumulativeChange';
 let tableSortDir = 'desc';
+let chartHelpEventsInitialized = false;
+let chartHelpTooltipSequence = 0;
 
 // ============================================================
 // 工具
@@ -662,6 +807,104 @@ const METRIC_CONFIG = {
 };
 
 function getMetricConfig() { return METRIC_CONFIG[currentMetric]; }
+
+function getChartHelpDescription(topic) {
+    const metricLabel = getMetricConfig().label;
+    const metricCaveat = currentMetric === 'shares'
+        ? '份额增减更接近 ETF 申购赎回变化，但数据不识别具体买方。'
+        : '资产规模变化还会受 ETF 净值涨跌影响，不能直接等同净申购金额。';
+    const descriptions = {
+        waterfall: `每根柱子汇总所选标的当日相对前一交易日的${metricLabel}变化。正值表示增加，负值表示减少；悬停可查看各标的分项。适合判断每日方向和波动。${metricCaveat}`,
+        flow: `按所选区间末日与首日的${metricLabel}差值排序，帮助找出区间内增加或减少较多的标的。适合比较标的贡献；它不是每日成交额或资金主体持仓。${metricCaveat}`,
+        heatmap: `查看各标的${metricLabel}随时间的结构。占比模式表示某标的在当日“当前筛选标的合计”中的占比，不代表全市场份额；绝对值模式显示实际数值。占比模式只用颜色突出最新值排名前五的标的，其余标的仍可查看数值和走势。适合观察所选 ETF 内部的结构变化，不是直接的净申购图。`,
+        mainChange: `把每期${metricLabel}变化拆分到贡献较大的标的，便于定位推动总变化的产品。悬停查看各项和合计。${metricCaveat}`,
+        smallMultiples: `每个小图展示一个标的的${metricLabel}走势，适合比较趋势是否持续、何时转向。看每日增加或减少，请结合上方每日变化图。${metricCaveat}`,
+        table: `列出当前筛选下各标的的最新${metricLabel}、最近一日变化和区间变化。点击列名可排序，适合核对图表并找出变化最大的标的。${metricCaveat}`,
+        detail: `展示单个标的的${metricLabel}走势及变化，适合放大观察持续性和拐点。${metricCaveat}`,
+    };
+    return descriptions[topic] || '查看当前图表的指标定义、适用场景和解读限制。';
+}
+
+function mountChartHelpIcons(root = document) {
+    if (!chartHelpEventsInitialized) {
+        document.addEventListener('click', event => {
+            const trigger = event.target.closest('.chart-help-trigger');
+            document.querySelectorAll('.chart-help-wrap.is-open').forEach(wrap => {
+                if (!trigger || wrap !== trigger.closest('.chart-help-wrap')) {
+                    wrap.classList.remove('is-open');
+                    wrap.querySelector('.chart-help-trigger')?.setAttribute('aria-expanded', 'false');
+                }
+            });
+            if (trigger) {
+                const wrap = trigger.closest('.chart-help-wrap');
+                const isOpen = wrap.classList.toggle('is-open');
+                trigger.setAttribute('aria-expanded', String(isOpen));
+                event.stopPropagation();
+            }
+        });
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') {
+                document.querySelectorAll('.chart-help-wrap.is-open').forEach(wrap => {
+                    wrap.classList.remove('is-open');
+                    wrap.querySelector('.chart-help-trigger')?.setAttribute('aria-expanded', 'false');
+                });
+            }
+        });
+        chartHelpEventsInitialized = true;
+    }
+
+    root.querySelectorAll('[data-chart-help]').forEach(placeholder => {
+        const description = getChartHelpDescription(placeholder.dataset.chartHelp);
+        let wrap = placeholder.querySelector('.chart-help-wrap');
+        if (!wrap) {
+            wrap = document.createElement('span');
+            wrap.className = 'chart-help-wrap';
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'chart-help-trigger';
+            button.textContent = '!';
+            button.setAttribute('aria-expanded', 'false');
+            const tooltip = document.createElement('span');
+            tooltip.className = 'chart-help-tooltip';
+            tooltip.setAttribute('role', 'tooltip');
+            tooltip.id = `chart-help-tooltip-${++chartHelpTooltipSequence}`;
+            button.setAttribute('aria-describedby', tooltip.id);
+            wrap.append(button, tooltip);
+            placeholder.appendChild(wrap);
+        }
+        const button = wrap.querySelector('.chart-help-trigger');
+        const tooltip = wrap.querySelector('.chart-help-tooltip');
+        button.setAttribute('aria-label', '图表说明');
+        tooltip.textContent = description;
+    });
+}
+
+function updateMetricExplainer() {
+    const explainer = document.getElementById('metricExplainer');
+    if (!explainer) return;
+    explainer.textContent = currentMetric === 'shares'
+        ? '份额单位为亿份，适合观察 ETF 份额增加或减少；不代表具体投资者身份。'
+        : '资产规模单位为亿元，变化会受份额和净值共同影响；请勿直接当作净流入金额。';
+}
+
+function setActiveDatePreset(preset) {
+    document.querySelectorAll('.date-preset-btn').forEach(button => {
+        button.classList.toggle('active', button.dataset.rangePreset === String(preset));
+    });
+}
+
+function applyDatePreset(preset) {
+    if (dates.length === 0) return;
+    const startIndex = preset === 'all' ? 0 : Math.max(0, dates.length - Number(preset));
+    selectedStartDate = dates[startIndex];
+    selectedEndDate = dates[dates.length - 1];
+    document.getElementById('dateRangeStart').value = selectedStartDate;
+    document.getElementById('dateRangeEnd').value = selectedEndDate;
+    setActiveDatePreset(preset);
+    showDateRangeMessage('');
+    updateDateRangeSummary();
+    renderAll();
+}
 
 function getDateRange() {
     return dates.filter(date =>
@@ -785,6 +1028,8 @@ function showUI() {
     });
     document.getElementById('updateTime').textContent = '数据文件更新时间: ' + (rawData.last_update || '未知');
     initializeDateRangeControls();
+    mountChartHelpIcons();
+    updateMetricExplainer();
     initControls();
 }
 
@@ -806,15 +1051,16 @@ function initializeDateRangeControls() {
 
     const firstDate = dates[0];
     const lastDate = dates[dates.length - 1];
-    selectedStartDate = firstDate;
+    selectedStartDate = dates[Math.max(0, dates.length - 20)];
     selectedEndDate = lastDate;
     [startInput, endInput].forEach(input => {
         input.min = firstDate;
         input.max = lastDate;
     });
-    startInput.value = firstDate;
+    startInput.value = selectedStartDate;
     endInput.value = lastDate;
     coverage.textContent = `数据覆盖 ${firstDate} 至 ${lastDate} · ${dates.length} 个交易日`;
+    setActiveDatePreset('20');
     updateDateRangeSummary();
 }
 
@@ -861,20 +1107,14 @@ function applyDateRange() {
 
     selectedStartDate = startDate;
     selectedEndDate = endDate;
+    setActiveDatePreset(null);
     showDateRangeMessage('');
     updateDateRangeSummary();
     renderAll();
 }
 
 function resetDateRange() {
-    if (dates.length === 0) return;
-    selectedStartDate = dates[0];
-    selectedEndDate = dates[dates.length - 1];
-    document.getElementById('dateRangeStart').value = selectedStartDate;
-    document.getElementById('dateRangeEnd').value = selectedEndDate;
-    showDateRangeMessage('');
-    updateDateRangeSummary();
-    renderAll();
+    applyDatePreset('20');
 }
 
 // ============================================================
@@ -883,6 +1123,9 @@ function resetDateRange() {
 function initControls() {
     document.getElementById('applyDateRangeBtn').addEventListener('click', applyDateRange);
     document.getElementById('resetDateRangeBtn').addEventListener('click', resetDateRange);
+    document.querySelectorAll('.date-preset-btn').forEach(button => {
+        button.addEventListener('click', () => applyDatePreset(button.dataset.rangePreset));
+    });
     [document.getElementById('dateRangeStart'), document.getElementById('dateRangeEnd')].forEach(input => {
         input.addEventListener('keydown', event => {
             if (event.key === 'Enter') applyDateRange();
@@ -923,6 +1166,15 @@ function initControls() {
             currentCategory = tab.dataset.category;
             renderAll();
         });
+    });
+
+    document.getElementById('deepAnalysis').addEventListener('toggle', event => {
+        if (event.currentTarget.open) {
+            requestAnimationFrame(() => {
+                renderAdvancedAnalysis();
+                resizeAllCharts();
+            });
+        }
     });
 
     // 导出按钮绑定
@@ -969,8 +1221,8 @@ function renderKPIs() {
         ? (totalChange / totalPrev * 100)
         : 0;
 
-    // KPI 2: 净流入（最近一个交易日）
-    let dailyInflow = 0, dailyOutflow = 0;
+    // 最近交易日的合计增减。份额变化可辅助观察申赎，但不能识别买方身份。
+    let dailyIncrease = 0, dailyDecrease = 0;
     if (range.length >= 2) {
         const lastDate = range[range.length-1];
         const prevDate = range[range.length-2];
@@ -979,12 +1231,12 @@ function renderKPIs() {
             const prev = rawData.records[prevDate]?.[t];
             if (last && prev) {
                 const chg = last[currentMetric] - prev[currentMetric];
-                if (chg > 0) dailyInflow += chg;
-                else dailyOutflow += Math.abs(chg);
+                if (chg > 0) dailyIncrease += chg;
+                else dailyDecrease += Math.abs(chg);
             }
         }
     }
-    const netFlow = dailyInflow - dailyOutflow;
+    const dailyNetChange = dailyIncrease - dailyDecrease;
 
     // KPI 3: 期内累计变化
     const periodLabel = '所选区间';
@@ -1000,10 +1252,10 @@ function renderKPIs() {
             </div>
             <div class="change">${periodLabel} (${periodStart} ~ ${periodEnd})</div>
         </div>
-        <div class="kpi-card ${netFlow > 0 ? 'up' : (netFlow < 0 ? 'down' : '')}">
-            <div class="label">${range.length >= 2 ? '所选区间末日 净流入' : '净流入（需至少2个交易日）'}</div>
-            <div class="value">${range.length >= 2 ? `${netFlow >= 0 ? '+' : ''}${netFlow.toFixed(2)} ${cfg.unit}` : '--'}</div>
-            <div class="change">${range.length >= 2 ? `流入 ${dailyInflow.toFixed(2)} | 流出 ${dailyOutflow.toFixed(2)}` : '单日区间无法计算日变化'}</div>
+        <div class="kpi-card ${dailyNetChange > 0 ? 'up' : (dailyNetChange < 0 ? 'down' : '')}">
+            <div class="label">${range.length >= 2 ? '最近交易日合计变化' : '最近交易日合计变化（至少2日）'}</div>
+            <div class="value">${range.length >= 2 ? `${dailyNetChange >= 0 ? '+' : ''}${dailyNetChange.toFixed(2)} ${cfg.unit}` : '--'}</div>
+            <div class="change">${range.length >= 2 ? `增加 ${dailyIncrease.toFixed(2)} · 减少 ${dailyDecrease.toFixed(2)}` : '单日区间无法计算日变化'}</div>
         </div>
         <div class="kpi-card">
             <div class="label">覆盖标的数</div>
@@ -1019,7 +1271,7 @@ function renderKPIs() {
 }
 
 // ============================================================
-// 累计净流入排行
+// 区间变化排行
 // ============================================================
 function renderFlowRanking() {
     if (charts.flow) charts.flow.dispose();
@@ -1055,13 +1307,13 @@ function renderFlowRanking() {
 
     // 标题根据指标切换文案
     let flowTitle;
-    let flowLabel = `累计变化(${cfg.unit})`;
+    let flowLabel = `区间变化(${cfg.unit})`;
     if (currentMetric === 'shares') {
-        flowTitle = '累计份额变化排行';
+        flowTitle = '区间份额变化排行';
     } else {
-        flowTitle = '累计资产规模变化排行';
+        flowTitle = '区间资产规模变化排行';
     }
-    document.getElementById('flowTitle').textContent = flowTitle;
+    document.getElementById('flowTitleText').textContent = flowTitle;
     document.getElementById('flowSubtitle').textContent =
         `区间: ${range[0]} ~ ${range[range.length-1]} | 指标: ${cfg.label} | 共 ${cumulative.length} 个标的`;
 
@@ -1089,7 +1341,7 @@ function renderFlowRanking() {
                 const changeLine = `${c.startVal.toFixed(2)} → ${c.endVal.toFixed(2)} ${cfg.unit}`;
                 return `<b>${c.target}</b><br>
                     区间: ${changeLine}<br>
-                    累计变化: ${valueLine}<br>
+                    区间变化: ${valueLine}<br>
                     变化率: ${sign}${c.changePct.toFixed(2)}%`;
             }
         },
@@ -1152,6 +1404,9 @@ function renderMainChart() {
     const periodLabel = currentMainPeriod === 'day' ? '按天' : (currentMainPeriod === 'week' ? '按周' : '按月');
     const modeLabel = isPct ? '占比(%)' : '绝对值';
 
+    document.getElementById('mainChartTitleText').textContent =
+        `${cfg.label}结构与走势`;
+
     document.getElementById('mainChartSubtitle').textContent =
         `强度热图 | ${periodLabel} | ${modeLabel} | ${cfg.label} | ${range[0]} ~ ${range[range.length-1]}`;
 
@@ -1190,7 +1445,7 @@ function renderMainChart() {
 // 强度热图（品类×时间 矩阵）
 // 增强点：
 // 1. 行高自适：品类少→行高，品类多→行小（动态计算）
-// 2. 占比模式按行归一（每个品类在期间内取最大值作为 100%），让“相对热度”可看
+// 2. 占比模式按当前筛选下每日合计计算结构占比
 // 3. 绝对值模式用浅黄→深红渐变，更贴近金融视觉习惯
 // 4. 单元格内显示数值：占比显示%  /  绝对值显示额度（仅在有足够空间时）
 // 5. visualMap 更紧凑，带上单位
@@ -1233,10 +1488,11 @@ function renderHeatmapChart(filteredTargets, targetLatestValue, cfg) {
 
     // 构建三元组数据 [xIndex, yIndex, value, rawValue]
     const heatData = [];
+    let dailyTotal = [];
     if (isPct) {
-        // 占比模式：值 = 该品类当日规模 / 当日总规模 × 100（反映结构占比）
+        // 占比模式：值 = 该标的当日数值 / 当前筛选标的当日合计 × 100
         // 提前计算每日总计
-        const dailyTotal = xData.map((_, xi) => {
+        dailyTotal = xData.map((_, xi) => {
             let s = 0;
             for (const t of sorted) {
                 const data = aggregateByPeriod(getTargetSeries(t, currentMetric), currentMainPeriod);
@@ -1318,11 +1574,10 @@ function renderHeatmapChart(filteredTargets, targetLatestValue, cfg) {
                 const changeSign = stat.changePct > 0 ? '+' : '';
                 let html = `<b style="font-size:13px;">${t}</b> · <span style="color:#ccc;">${date}</span><br>`;
                 if (isPct) {
-                    html += `相对热度: <b>${displayV.toFixed(1)}%</b><br>`;
-                    html += `规模: <b>${rawV.toFixed(2)} ${cfg.unit}</b><br>`;
-                } else {
-                    html += `规模: <b>${rawV.toFixed(2)} ${cfg.unit}</b><br>`;
+                    const ratio = dailyTotal[xi] > 0 ? rawV / dailyTotal[xi] * 100 : 0;
+                    html += `当前筛选内占比: <b>${ratio.toFixed(1)}%</b><br>`;
                 }
+                html += `${cfg.label}: <b>${rawV.toFixed(2)} ${cfg.unit}</b><br>`;
                 html += `<hr style="margin:4px 0;border:none;border-top:1px solid #555;">`;
                 html += `期内首值: ${stat.first.toFixed(2)} → 末值: <b>${stat.last.toFixed(2)}</b><br>`;
                 html += `期内变化: <span style="color:${changeColor};font-weight:600;">${changeSign}${stat.changePct.toFixed(2)}%</span>`;
@@ -1605,10 +1860,10 @@ function renderWaterfall() {
     const filteredTargets = getFilteredTargets();
     const cfg = getMetricConfig();
 
-    document.getElementById('waterfallTitle').textContent = `${cfg.label} · 每日净变化瀑布图`;
+    document.getElementById('waterfallTitleText').textContent = `每日${cfg.label}变化`;
     document.getElementById('waterfallSubtitle').textContent =
-        `每个柱子 = 该交易日所有标的的${cfg.label}净变化总和（亿元/亿份/%）。红柱=净流入，绿柱=净流出。` +
-        `鼠标悬停查看明细。范围: ${range[0]} ~ ${range[range.length-1]}。`;
+        `每柱汇总所选标的相对前一交易日的${cfg.label}变化（${cfg.unit}）；红色表示增加，绿色表示减少。` +
+        `悬停可查看标的分项。范围：${range[0]} ~ ${range[range.length-1]}。`;
 
     // 每日净变化（当前指标）
     const seriesData = [];
@@ -1778,7 +2033,7 @@ function renderTable() {
             <th data-sort="cumulativeChange" style="cursor:pointer;">期内累计 ${tableSortKey === 'cumulativeChange' ? (tableSortDir === 'asc' ? '↑' : '↓') : ''}</th>
             <th data-sort="changePct" style="cursor:pointer;">期内变化%</th>
             <th data-sort="maxDailyChange" style="cursor:pointer;">最大单日变化</th>
-            <th data-sort="minDailyChange" style="cursor:pointer;">最大单日赎回</th>
+            <th data-sort="minDailyChange" style="cursor:pointer;">最大单日减少</th>
             <th>趋势(期内)</th>
         </tr>
     `;
@@ -1897,7 +2152,8 @@ function renderDetailCharts() {
         card.className = 'chart-card';
         card.innerHTML = `
             <div class="chart-title" style="font-size:14px;margin-bottom:8px;">
-                <span style="color:${TARGET_COLORS[t] || '#333'}">${t}</span>
+                <span class="chart-title-main" style="color:${TARGET_COLORS[t] || '#333'}">${t}</span>
+                <span data-chart-help="detail"></span>
                 <span class="legend-info">
                     <span class="${changeVal > 0 ? 'up' : (changeVal < 0 ? 'down' : '')}">${badgeText} ${cfg.unit}</span>
                 </span>
@@ -1984,20 +2240,27 @@ function renderDetailCharts() {
             });
         }, 30);
     });
+    mountChartHelpIcons(section);
 }
 
 // ============================================================
 // 主渲染
 // ============================================================
 function renderAll() {
+    mountChartHelpIcons();
+    updateMetricExplainer();
     renderKPIs();
-    renderFlowRanking();
-    renderMainChart();
     renderWaterfall();
-    renderTable();
-    renderDetailCharts();
+    renderFlowRanking();
+    if (document.getElementById('deepAnalysis').open) renderAdvancedAnalysis();
     // 统一注册resize处理器
     ensureResizeHandler();
+}
+
+function renderAdvancedAnalysis() {
+    renderMainChart();
+    renderTable();
+    renderDetailCharts();
 }
 
 // ============================================================
@@ -2110,21 +2373,28 @@ function exportChartImage(chartKey) {
     for (let i = 0; i < byteString.length; i++) ia[i] = byteString.charCodeAt(i);
     const blob = new Blob([ab], { type: mimeType });
     const friendlyName = ({
-        flow: '累计净流入排行',
+        flow: '区间变化排行',
         heatmap: '强度热图',
         mainChange: '每日净变化贡献',
-        waterfall: '每日净变化瀑布图',
+        waterfall: '每日变化',
     })[chartKey] || chartKey;
     triggerDownload(blob, `${buildFilename([currentMetric, currentCategory, friendlyName])}.png`);
 }
 
-// 导出所有可见图表为 PNG（顺序下载）
+// 导出所有图表为 PNG（顺序下载）
 function exportAllCharts() {
+    const deepAnalysis = document.getElementById('deepAnalysis');
+    if (!deepAnalysis.open) {
+        deepAnalysis.open = true;
+        setTimeout(exportAllCharts, 150);
+        return;
+    }
+
     const order = [
-        { key: 'flow', label: '累计净流入排行' },
+        { key: 'flow', label: '区间变化排行' },
         { key: 'heatmap', label: '强度热图' },
         { key: 'mainChange', label: '每日净变化贡献' },
-        { key: 'waterfall', label: '每日净变化瀑布图' },
+        { key: 'waterfall', label: '每日变化' },
     ];
     let count = 0;
     for (const { key } of order) {
