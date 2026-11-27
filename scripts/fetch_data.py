@@ -264,6 +264,16 @@ def get_representative_etf_code(target: str) -> str | None:
     return target_to_code.get(target)
 
 
+def _fetch_nav_history_frame(code: str, start_date: str = None, end_date: str = None) -> pd.DataFrame:
+    """兼容 AkShare 新旧 ETF 历史净值接口。日期参数使用 YYYYMMDD。"""
+    renamed_api = getattr(ak, "fund_exchange_nav_hist_em", None)
+    if callable(renamed_api):
+        end_date = end_date or datetime.datetime.now().strftime("%Y%m%d")
+        start_date = start_date or "20000101"
+        return renamed_api(fund=code, start_date=start_date, end_date=end_date)
+    return ak.fund_etf_fund_info_em(fund=code)
+
+
 def fetch_target_nav(target: str, date_str: str = None) -> float | None:
     """
     获取指定标的代表ETF的单位净值。
@@ -274,13 +284,20 @@ def fetch_target_nav(target: str, date_str: str = None) -> float | None:
     if not code:
         return None
     try:
-        df = ak.fund_etf_fund_info_em(fund=code)
+        requested_date = date_str.replace("-", "") if date_str else None
+        if requested_date:
+            df = _fetch_nav_history_frame(code, requested_date, requested_date)
+        else:
+            recent_start = (datetime.datetime.now() - datetime.timedelta(days=90)).strftime("%Y%m%d")
+            df = _fetch_nav_history_frame(code, recent_start)
         if df is not None and len(df) > 0 and "单位净值" in df.columns:
             if date_str is None:
                 return float(df["单位净值"].iloc[-1])
-            # 查找指定日期
-            df["净值日期"] = df["净值日期"].astype(str)
-            row = df[df["净值日期"] == date_str]
+            if "净值日期" not in df.columns:
+                return None
+            df["净值日期"] = pd.to_datetime(df["净值日期"], errors="coerce").dt.strftime("%Y-%m-%d")
+            normalized_date = f"{date_str[:4]}-{date_str[4:6]}-{date_str[6:8]}" if len(date_str) == 8 else date_str
+            row = df[df["净值日期"] == normalized_date]
             if len(row) > 0:
                 return float(row["单位净值"].iloc[0])
     except Exception as e:
@@ -299,15 +316,21 @@ def fetch_target_nav_history(target: str, date_keys: list = None) -> dict:
     if not code:
         return {}
     try:
-        df = ak.fund_etf_fund_info_em(fund=code)
+        if date_keys:
+            start_date = min(date_keys).replace("-", "")
+            end_date = max(date_keys).replace("-", "")
+        else:
+            start_date = "20000101"
+            end_date = datetime.datetime.now().strftime("%Y%m%d")
+        df = _fetch_nav_history_frame(code, start_date, end_date)
         if df is not None and len(df) > 0 and "单位净值" in df.columns and "净值日期" in df.columns:
-            import pandas as pd
-            df['净值日期'] = pd.to_datetime(df['净值日期'], errors='coerce').dt.date
+            df["净值日期"] = pd.to_datetime(df["净值日期"], errors="coerce").dt.strftime("%Y-%m-%d")
             result = {}
             for _, row in df.iterrows():
                 date_key = str(row['净值日期'])
-                if date_keys is None or date_key in date_keys:
-                    result[date_key] = float(row['单位净值'])
+                nav = pd.to_numeric(row["单位净值"], errors="coerce")
+                if pd.notna(nav) and (date_keys is None or date_key in date_keys):
+                    result[date_key] = float(nav)
             return result
     except Exception as e:
         print(f"[warn] 获取 {target}({code}) 历史净值失败: {e}")

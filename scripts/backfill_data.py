@@ -27,7 +27,6 @@ spec.loader.exec_module(fetch_data_mod)
 match_target = fetch_data_mod.match_target
 aggregate_by_target = fetch_data_mod.aggregate_by_target
 shares_to_yi = fetch_data_mod.shares_to_yi
-fetch_sse_data = fetch_data_mod.fetch_sse_data
 fetch_szse_data = fetch_data_mod.fetch_szse_data
 load_data = fetch_data_mod.load_data
 save_data = fetch_data_mod.save_data
@@ -50,7 +49,7 @@ def backfill_szse(start_date: str, end_date: str) -> dict[str, dict[str, float]]
     """
     回填深交所历史数据。
     start_date/end_date: YYYYMMDD 格式
-    深交所API限制每次查询不超过6个月，需要分段查询。
+    深交所API限制每次查询不超过6个月；采用90天分段，降低单次响应过大的风险。
     返回: {date_key(YYYY-MM-DD): {target: shares_yi}}
     """
     result = {}
@@ -60,7 +59,7 @@ def backfill_szse(start_date: str, end_date: str) -> dict[str, dict[str, float]]
 
     chunk_start = start
     while chunk_start <= end:
-        chunk_end = min(chunk_start + datetime.timedelta(days=180), end)
+        chunk_end = min(chunk_start + datetime.timedelta(days=89), end)
         chunk_start_str = chunk_start.strftime("%Y%m%d")
         chunk_end_str = chunk_end.strftime("%Y%m%d")
 
@@ -120,15 +119,29 @@ def backfill_sse(start_date: str, end_date: str) -> dict[str, dict[str, float]]:
         if processed % 10 == 0:
             print(f"  [{processed}/{total_days}] 正在回填上交所数据: {date_api}")
 
-        try:
-            df = fetch_sse_data(date_api)
-            if len(df) > 0:
-                aggregated = aggregate_by_target(df)
-                yi_data = {t: shares_to_yi(s) for t, s in aggregated.items()}
-                if yi_data:
-                    result[date_key] = yi_data
-        except Exception as e:
-            pass
+        df = pd.DataFrame(columns=["基金代码", "基金简称", "基金份额"])
+        for attempt in range(3):
+            try:
+                raw_df = ak.fund_etf_scale_sse(date=date_api)
+                if raw_df is not None and len(raw_df) > 0:
+                    df = raw_df[["基金代码", "基金简称", "基金份额"]].copy()
+                break
+            except Exception as e:
+                error_text = str(e)
+                # AkShare 将休市/无日报日期解析为空表时会抛列名错误；这类日期无需重试。
+                if "are in the [columns]" in error_text:
+                    break
+                if attempt < 2:
+                    print(f"  [warn] 上交所 {date_api} 请求失败，{attempt + 1}/2 次重试: {e}")
+                    time.sleep(1.5 * (attempt + 1))
+                else:
+                    print(f"  [warn] 上交所 {date_api} 重试后仍失败，跳过: {e}")
+
+        if len(df) > 0:
+            aggregated = aggregate_by_target(df)
+            yi_data = {t: shares_to_yi(s) for t, s in aggregated.items()}
+            if yi_data:
+                result[date_key] = yi_data
 
         current += datetime.timedelta(days=1)
         time.sleep(0.3)
