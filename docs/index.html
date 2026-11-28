@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>宽基 ETF 份额变化观察</title>
+    <title>宽基ETF份额与净申购估算</title>
     <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -45,6 +45,65 @@
         .kpi-card .change { font-size: 12px; margin-top: 4px; }
         .kpi-card .change.up { color: #e74c3c; }
         .kpi-card .change.down { color: #27ae60; }
+        .core-flow-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 12px;
+            margin: 12px 0 16px;
+        }
+        .core-flow-stat {
+            padding: 12px 14px;
+            border: 1px solid #e7edf3;
+            border-radius: 8px;
+            background: #f9fbfd;
+        }
+        .core-flow-stat .label { color: #667085; font-size: 12px; }
+        .core-flow-stat .value { margin-top: 2px; color: #1a2332; font-size: 20px; font-weight: 700; }
+        .core-flow-stat .note { color: #8a9ab8; font-size: 11px; }
+        .core-flow-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            align-items: start;
+        }
+        .core-flow-chart { width: 100%; height: 320px; }
+        .core-flow-chart-card {
+            min-width: 0;
+            padding: 14px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background: #fff;
+        }
+        .core-flow-chart-card .chart-title {
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+        .core-flow-note { margin: 8px 0 0; color: #667085; font-size: 12px; }
+        .core-flow-coverage { color: #475467; font-size: 12px; margin: 4px 0 10px; }
+        .core-products-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+        .core-products-table th, .core-products-table td { padding: 8px 6px; border-bottom: 1px solid #eef2f6; text-align: right; }
+        .core-products-table th:first-child, .core-products-table td:first-child { text-align: left; }
+        .core-products-table th { color: #667085; font-weight: 600; }
+        .core-products-table .product-target { display: block; color: #8a9ab8; font-size: 10px; }
+        .core-products-table .change-up { color: #e74c3c; }
+        .core-products-table .change-down { color: #27ae60; }
+        .core-products-table .incomplete { color: #b54708; }
+        .core-flow-status {
+            margin: 8px 0 16px;
+            padding: 9px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+        }
+        .core-flow-status.is-warning {
+            color: #9a4d00;
+            background: #fff4e5;
+            border: 1px solid #ffd6a8;
+        }
+        .core-flow-status.is-complete {
+            color: #1f6f43;
+            background: #ecfdf3;
+            border: 1px solid #abefc6;
+        }
 
         /* 控制面板 */
         .control-panel {
@@ -226,6 +285,7 @@
             line-height: 1.65;
             white-space: normal;
             overflow-wrap: anywhere;
+            display: none;
             opacity: 0;
             visibility: hidden;
             pointer-events: none;
@@ -243,6 +303,7 @@
         .chart-help-wrap:hover .chart-help-tooltip,
         .chart-help-wrap:focus-within .chart-help-tooltip,
         .chart-help-wrap.is-open .chart-help-tooltip {
+            display: block;
             opacity: 1;
             visibility: visible;
             transform: translateY(0);
@@ -281,6 +342,8 @@
         .chart-sub-label .export-btn { margin-left: auto; }
         .chart-title-row .chart-title { justify-content: flex-start; }
         .metric-explainer { flex: 1 0 100%; color: #667085; font-size: 12px; margin-top: -8px; }
+        .sample-selector { flex: 0 0 auto; }
+        .sample-selector .btn { white-space: nowrap; }
         .date-presets { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
         .date-presets-label { color: #667085; font-size: 12px; }
         .date-preset-btn {
@@ -499,6 +562,11 @@
             .deep-analysis > summary { align-items: flex-start; flex-wrap: wrap; }
             .deep-analysis-summary-note { order: 2; flex: 1 0 100%; margin-left: 0; }
             .chart-help-tooltip { width: min(280px, calc(100vw - 32px)); }
+            .core-flow-grid { grid-template-columns: minmax(0, 1fr); }
+            .core-flow-chart { height: 300px; }
+            .sample-selector { flex: 1 0 100%; }
+            .sample-selector .btn-group { width: 100%; }
+            .sample-selector .btn { flex: 1 1 0; padding-left: 6px; padding-right: 6px; }
         }
 
         /* 导出按钮 */
@@ -545,8 +613,8 @@
 <body>
 
 <div class="header">
-    <h1>📊 宽基 ETF 份额变化观察</h1>
-    <p>通过 ETF 份额增减观察市场动向；数据不识别买方身份</p>
+    <h1>📊 宽基ETF份额与净申购估算</h1>
+    <p>按基金代码核对份额变化、净申购金额估算与资产规模变化；数据不识别买方身份</p>
     <div class="update-time" id="updateTime">加载中...</div>
 </div>
 
@@ -562,6 +630,13 @@
 
     <!-- 控制面板 -->
     <div id="controlPanel" class="control-panel" style="display:none;">
+        <div class="control-group sample-selector">
+            <span class="control-label">样本：</span>
+            <div class="btn-group" id="sampleGroup">
+                <button class="btn active" data-sample="core" type="button">9只核心宽基ETF（新闻对照）</button>
+                <button class="btn" data-sample="broad" type="button">全部宽基ETF</button>
+            </div>
+        </div>
         <div class="date-range-filter" aria-label="数据日期范围查询">
             <div class="date-range-heading">
                 <span class="control-label">查询区间</span>
@@ -573,6 +648,7 @@
                 <button class="date-preset-btn active" type="button" data-range-preset="20">近20日</button>
                 <button class="date-preset-btn" type="button" data-range-preset="60">近60日</button>
                 <button class="date-preset-btn" type="button" data-range-preset="250">近1年</button>
+                <button class="date-preset-btn" type="button" data-range-preset="news">新闻对照 57日</button>
                 <button class="date-preset-btn" type="button" data-range-preset="all">全部</button>
             </div>
             <div class="date-range-fields">
@@ -591,7 +667,7 @@
             <div id="dateRangeSummary" class="date-range-summary" aria-live="polite"></div>
             <div id="dateRangeMessage" class="date-range-message" role="status" aria-live="polite"></div>
         </div>
-        <div class="control-group">
+        <div class="control-group" id="metricControlGroup">
             <span class="control-label">指标：</span>
             <div class="btn-group" id="metricGroup">
                 <button class="btn" data-metric="aum">资产规模</button>
@@ -617,6 +693,61 @@
         <div class="category-tab" data-category="商品">商品ETF</div>
         <div class="category-tab" data-category="行业">行业主题</div>
         <div class="category-tab" data-category="机器人">机器人</div>
+    </div>
+
+    <!-- 固定 9 只产品样本：用于和报道口径对照，不随宽基分类变化 -->
+    <div id="coreFlowSection" class="chart-section" style="display:none;">
+        <div class="chart-title-row">
+            <div class="title-text">
+                <div class="chart-title">
+                    <span class="chart-title-main">9只核心宽基ETF（新闻对照）</span>
+                    <span data-chart-help="coreFlow"></span>
+                </div>
+                <div class="chart-subtitle" id="coreFlowSubtitle">固定产品样本，供新闻口径对照；使用所选区间前一交易日作为首日基准。</div>
+            </div>
+            <button class="export-btn" data-export-chart="coreFlow" title="保存为 PNG">🖼️ 图片</button>
+        </div>
+        <div id="coreFlowSummary" class="core-flow-summary"></div>
+        <div id="coreFlowCoverage" class="core-flow-coverage" aria-live="polite"></div>
+        <div class="core-flow-grid">
+            <div class="core-flow-chart-card">
+                <div class="chart-title">
+                    <span class="chart-title-main">每日净申购估算</span>
+                    <span data-chart-help="coreFlow"></span>
+                </div>
+                <div id="coreFlowChart" class="core-flow-chart" role="img" aria-label="9只核心宽基ETF每日净申购金额估算柱状图"></div>
+            </div>
+            <div class="core-flow-chart-card">
+                <div class="chart-title">
+                    <span class="chart-title-main">区间累计净申购曲线</span>
+                    <span data-chart-help="coreCumulative"></span>
+                </div>
+                <div id="coreFlowCumulativeChart" class="core-flow-chart" role="img" aria-label="9只核心宽基ETF区间累计净申购金额估算曲线"></div>
+            </div>
+            <div class="core-flow-chart-card">
+                <div class="chart-title">
+                    <span class="chart-title-main">产品贡献排行</span>
+                    <span data-chart-help="coreProducts"></span>
+                </div>
+                <div id="coreProductsChart" class="core-flow-chart" role="img" aria-label="9只核心宽基ETF区间净申购估算贡献排行"></div>
+            </div>
+        </div>
+        <div id="coreFlowStatus" class="core-flow-status" aria-live="polite"></div>
+        <details id="coreDetail" class="deep-analysis">
+            <summary>
+                <span>核心产品明细</span>
+                <span class="deep-analysis-summary-note">9只产品份额变化 · 净申购估算 · 资产规模变化</span>
+            </summary>
+            <div class="deep-analysis-content">
+                <div style="overflow-x:auto;">
+                    <table class="core-products-table">
+                        <thead><tr><th>ETF / 指数</th><th>份额变化<br>(亿份)</th><th>净申购估算<br>(亿元)</th><th>资产规模变化<br>(亿元)</th><th>完整度</th></tr></thead>
+                        <tbody id="coreProductsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </details>
+        <p class="core-flow-note">净申购估算：逐只 ETF 的当日份额变化 × 该 ETF 当日单位净值，再汇总；份额单位为亿份，净值单位为元/份，因此金额单位为亿元。份额变化保留原始差值。资产规模变化=期末AUM−期初AUM，会受净值涨跌影响，不能称为净流入。510310 于 2024-09-20 合并份额，前日份额按 0.49977589 换算（<a href="https://www.sse.com.cn/disclosure/fund/announcement/c/new/2024-09-23/510310_20240923_G18B.pdf" target="_blank" rel="noopener noreferrer">上交所公告</a>）。数据不能确认申购者身份。</p>
     </div>
 
     <!-- 核心图表：每日份额变化 -->
@@ -725,7 +856,7 @@
 
 <div class="footer">
     数据来源：上海证券交易所 & 深圳证券交易所 ETF 份额日报 + 东方财富净值 | 工作日 16:40 (北京时间) 自动更新<br>
-    红色=份额/规模增加，绿色=减少；份额数据汇总不识别资金主体 | 仅供研究参考
+    净申购金额为逐只产品估算，不识别资金主体；资产规模变化不等于净流入 | 仅供研究参考
 </div>
 
 <script>
@@ -738,6 +869,28 @@ const TARGET_CATEGORIES = {
     "商品": ["黄金", "白银"],
     "行业": ["创新药", "有色金属", "光伏", "半导体", "芯片"],
     "机器人": ["机器人"],
+};
+
+const CORE_ETF_PRODUCTS = [
+    { code: '510300', name: '沪深300ETF华泰柏瑞', target: '沪深300' },
+    { code: '510310', name: '沪深300ETF易方达', target: '沪深300' },
+    { code: '510330', name: '沪深300ETF华夏', target: '沪深300' },
+    { code: '159919', name: '沪深300ETF嘉实', target: '沪深300' },
+    { code: '510050', name: '上证50ETF华夏', target: '上证50' },
+    { code: '510500', name: '中证500ETF南方', target: '中证500' },
+    { code: '512100', name: '中证1000ETF南方', target: '中证1000' },
+    { code: '159915', name: '创业板ETF易方达', target: '创业板指' },
+    { code: '588000', name: '科创50ETF华夏', target: '科创50' },
+];
+
+// 已公告的份额合并/拆分：仅用于金额估算时把前一日份额换算到当日口径。
+const CORE_SHARE_ADJUSTMENTS = {
+    '510310': { '2024-09-20': 0.49977589 },
+};
+
+const SAMPLE_LABEL = {
+    core: '9只核心宽基ETF（新闻对照）',
+    broad: '全部宽基ETF',
 };
 
 // 数据限制说明：哪些标的的份额数据非真实历史
@@ -787,6 +940,7 @@ let dates = [];
 let targets = [];
 let selectedStartDate = '';
 let selectedEndDate = '';
+let currentSample = 'core';
 let currentCategory = "宽基";
 let currentMetric = "shares";
 let currentPeriod = "day";      // 全局（用于瀑布图等）
@@ -816,6 +970,9 @@ function getChartHelpDescription(topic) {
     const descriptions = {
         waterfall: `每根柱子汇总所选标的当日相对前一交易日的${metricLabel}变化。正值表示增加，负值表示减少；悬停可查看各标的分项。适合判断每日方向和波动。${metricCaveat}`,
         flow: `按所选区间末日与首日的${metricLabel}差值排序，帮助找出区间内增加或减少较多的标的。适合比较标的贡献；它不是每日成交额或资金主体持仓。${metricCaveat}`,
+        coreFlow: '固定统计9只核心宽基ETF。逐只计算“当日份额变化×该基金当日单位净值”，再汇总为净申购金额估算；份额单位为亿份，净值单位为元/份，因此金额单位为亿元。所选区间首日使用前一交易日份额作基准。金额估算会对已公告的份额合并/拆分先统一份额口径，份额变化列保留原始差值。它可与指定产品样本的新闻统计对照，但不能确认申购者身份，也不等于资产规模涨跌。',
+        coreCumulative: '从区间首个计算日开始，只累加数据完整的交易日的净申购金额估算；遇到任一产品缺失时曲线停止累积并明确标记，避免把部分样本当成完整汇总。单位：亿元。',
+        coreProducts: '按9只产品在整个区间内的净申购金额估算排序；悬停可同时查看份额变化、净申购估算和资产规模变化。三个指标口径不同，不能互相替代。',
         heatmap: `查看各标的${metricLabel}随时间的结构。占比模式表示某标的在当日“当前筛选标的合计”中的占比，不代表全市场份额；绝对值模式显示实际数值。占比模式只用颜色突出最新值排名前五的标的，其余标的仍可查看数值和走势。适合观察所选 ETF 内部的结构变化，不是直接的净申购图。`,
         mainChange: `把每期${metricLabel}变化拆分到贡献较大的标的，便于定位推动总变化的产品。悬停查看各项和合计。${metricCaveat}`,
         smallMultiples: `每个小图展示一个标的的${metricLabel}走势，适合比较趋势是否持续、何时转向。看每日增加或减少，请结合上方每日变化图。${metricCaveat}`,
@@ -882,6 +1039,10 @@ function mountChartHelpIcons(root = document) {
 function updateMetricExplainer() {
     const explainer = document.getElementById('metricExplainer');
     if (!explainer) return;
+    if (currentSample === 'core') {
+        explainer.textContent = '核心样本固定展示三项指标：份额变化（亿份）、净申购金额估算（亿元）、资产规模变化（亿元）。首日净变化以所选区间前一交易日为基准。';
+        return;
+    }
     explainer.textContent = currentMetric === 'shares'
         ? '份额单位为亿份，适合观察 ETF 份额增加或减少；不代表具体投资者身份。'
         : '资产规模单位为亿元，变化会受份额和净值共同影响；请勿直接当作净流入金额。';
@@ -895,9 +1056,15 @@ function setActiveDatePreset(preset) {
 
 function applyDatePreset(preset) {
     if (dates.length === 0) return;
-    const startIndex = preset === 'all' ? 0 : Math.max(0, dates.length - Number(preset));
-    selectedStartDate = dates[startIndex];
-    selectedEndDate = dates[dates.length - 1];
+    if (preset === 'news' && dates.includes('2026-09-01') && dates.includes('2026-11-26')) {
+        selectedStartDate = '2026-09-01';
+        selectedEndDate = '2026-11-26';
+    } else {
+        const count = preset === 'all' ? 0 : (preset === 'news' ? 20 : Number(preset));
+        const startIndex = preset === 'all' ? 0 : Math.max(0, dates.length - count);
+        selectedStartDate = dates[startIndex];
+        selectedEndDate = dates[dates.length - 1];
+    }
     document.getElementById('dateRangeStart').value = selectedStartDate;
     document.getElementById('dateRangeEnd').value = selectedEndDate;
     setActiveDatePreset(preset);
@@ -996,6 +1163,9 @@ function processData() {
 // 统一 resize 处理器：避免重复添加监听器造成内存泄漏
 // ============================================================
 function resizeAllCharts() {
+    if (charts.coreFlow) charts.coreFlow.resize();
+    if (charts.coreFlowCumulative) charts.coreFlowCumulative.resize();
+    if (charts.coreProducts) charts.coreProducts.resize();
     if (charts.flow) charts.flow.resize();
     if (charts.heatmap) charts.heatmap.resize();
     if (charts.waterfall) charts.waterfall.resize();
@@ -1022,15 +1192,31 @@ function debounce(fn, delay) {
 }
 
 function showUI() {
-    ['kpiRow', 'controlPanel', 'categoryArea', 'flowSection', 'mainChartSection',
+    ['kpiRow', 'controlPanel', 'categoryArea', 'coreFlowSection', 'flowSection', 'mainChartSection',
      'waterfallSection', 'tableSection', 'detailSection'].forEach(id => {
         document.getElementById(id).style.display = '';
     });
     document.getElementById('updateTime').textContent = '数据文件更新时间: ' + (rawData.last_update || '未知');
+    updateSampleVisibility();
     initializeDateRangeControls();
     mountChartHelpIcons();
     updateMetricExplainer();
     initControls();
+}
+
+function updateSampleVisibility() {
+    const isCore = currentSample === 'core';
+    document.getElementById('coreFlowSection').style.display = isCore ? '' : 'none';
+    document.getElementById('coreDetail').style.display = isCore ? '' : 'none';
+    document.getElementById('kpiRow').style.display = isCore ? 'none' : '';
+    document.getElementById('metricControlGroup').style.display = isCore ? 'none' : '';
+    document.getElementById('categoryArea').style.display = isCore ? 'none' : '';
+    ['waterfallSection', 'flowSection', 'deepAnalysis'].forEach(id => {
+        document.getElementById(id).style.display = isCore ? 'none' : '';
+    });
+    document.querySelectorAll('#sampleGroup .btn').forEach(button => {
+        button.classList.toggle('active', button.dataset.sample === currentSample);
+    });
 }
 
 function initializeDateRangeControls() {
@@ -1051,16 +1237,22 @@ function initializeDateRangeControls() {
 
     const firstDate = dates[0];
     const lastDate = dates[dates.length - 1];
-    selectedStartDate = dates[Math.max(0, dates.length - 20)];
-    selectedEndDate = lastDate;
+    if (dates.includes('2026-09-01') && dates.includes('2026-11-26')) {
+        selectedStartDate = '2026-09-01';
+        selectedEndDate = '2026-11-26';
+        setActiveDatePreset('news');
+    } else {
+        selectedStartDate = dates[Math.max(0, dates.length - 20)];
+        selectedEndDate = lastDate;
+        setActiveDatePreset('20');
+    }
     [startInput, endInput].forEach(input => {
         input.min = firstDate;
         input.max = lastDate;
     });
     startInput.value = selectedStartDate;
-    endInput.value = lastDate;
+    endInput.value = selectedEndDate;
     coverage.textContent = `数据覆盖 ${firstDate} 至 ${lastDate} · ${dates.length} 个交易日`;
-    setActiveDatePreset('20');
     updateDateRangeSummary();
 }
 
@@ -1071,7 +1263,10 @@ function updateDateRangeSummary() {
         summary.textContent = '当前区间没有可查询的交易日';
         return;
     }
-    summary.textContent = `当前查询 ${selectedStartDate} 至 ${selectedEndDate} · ${range.length} 个交易日`;
+    const baseline = range.length > 0 && range[0] !== dates[0]
+        ? `${range[0]} 首日基准为 ${dates[Math.max(0, dates.indexOf(range[0]) - 1)]}`
+        : '首日基准为所选区间前一交易日';
+    summary.textContent = `当前查询 ${selectedStartDate} 至 ${selectedEndDate} · ${range.length} 个交易日 · ${baseline}`;
 }
 
 function showDateRangeMessage(message, isError = false) {
@@ -1137,6 +1332,14 @@ function initControls() {
             document.querySelectorAll('#metricGroup .btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
             currentMetric = btn.dataset.metric;
+            renderAll();
+        });
+    });
+
+    document.querySelectorAll('#sampleGroup .btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            currentSample = btn.dataset.sample;
+            updateSampleVisibility();
             renderAll();
         });
     });
@@ -1268,6 +1471,311 @@ function renderKPIs() {
             <div class="change">${cfg.unit}/${currentPeriod === 'day' ? '日' : (currentPeriod === 'week' ? '周' : '月')}</div>
         </div>
     `;
+}
+
+// ============================================================
+// 固定 9 只核心 ETF 的净申购金额估算
+// ============================================================
+function getCoreFundRecords() {
+    if (rawData.fund_records && Object.keys(rawData.fund_records).length > 0) {
+        return rawData.fund_records;
+    }
+    return rawData.core_fund_records || {};
+}
+
+function buildCoreDailyRows(range, fundRecords) {
+    const availableDates = Object.keys(fundRecords).sort();
+    const sampleDates = range.filter(date => availableDates.includes(date));
+    const isValidNumber = value => value !== null && value !== undefined && Number.isFinite(Number(value));
+
+    return sampleDates.map(date => {
+        const dateIndex = availableDates.indexOf(date);
+        const previousDate = dateIndex > 0 ? availableDates[dateIndex - 1] : null;
+        const current = fundRecords[date] || {};
+        const previous = previousDate ? (fundRecords[previousDate] || {}) : {};
+        const funds = CORE_ETF_PRODUCTS.map(product => {
+            const currentFund = current[product.code];
+            const previousFund = previous[product.code];
+            const missing = [];
+            if (!currentFund) missing.push('当日明细缺失');
+            if (!previousFund) missing.push('基准份额缺失');
+            if (currentFund && !isValidNumber(currentFund.shares)) missing.push('当日份额异常');
+            if (previousFund && !isValidNumber(previousFund.shares)) missing.push('基准份额异常');
+            if (currentFund && !isValidNumber(currentFund.nav)) missing.push('当日净值缺失');
+            if (previousFund && !isValidNumber(previousFund.nav)) missing.push('基准净值缺失');
+            if (missing.length > 0) {
+                return { ...product, valid: false, missing, shareChange: null, amount: null, aumChange: null };
+            }
+
+            const shareChange = Number(currentFund.shares) - Number(previousFund.shares);
+            const adjustmentRatio = CORE_SHARE_ADJUSTMENTS[product.code]?.[date] || 1;
+            const flowShareChange = Number(currentFund.shares) - Number(previousFund.shares) * adjustmentRatio;
+            const amount = flowShareChange * Number(currentFund.nav);
+            const aumChange = Number(currentFund.shares) * Number(currentFund.nav)
+                - Number(previousFund.shares) * Number(previousFund.nav);
+            return {
+                ...product,
+                valid: true,
+                shareChange,
+                flowShareChange,
+                adjustmentRatio,
+                amount,
+                aumChange,
+            };
+        });
+        const complete = funds.every(fund => fund.valid);
+        return {
+            date,
+            baselineDate: previousDate,
+            funds,
+            complete,
+            amount: complete ? funds.reduce((sum, fund) => sum + fund.amount, 0) : null,
+            shareChange: complete ? funds.reduce((sum, fund) => sum + fund.shareChange, 0) : null,
+            aumChange: complete ? funds.reduce((sum, fund) => sum + fund.aumChange, 0) : null,
+            validCount: funds.filter(fund => fund.valid).length,
+            missingFunds: funds.filter(fund => !fund.valid).map(fund => fund.name),
+        };
+    });
+}
+
+function setCoreEmptyState(summary, coverage, subtitle, tableBody, message, rangeInfo = '') {
+    summary.innerHTML = `
+        <div class="core-flow-stat"><div class="label">区间净申购估算</div><div class="value">--</div><div class="note">${message}</div></div>
+        <div class="core-flow-stat"><div class="label">份额变化</div><div class="value">--</div><div class="note">${message}</div></div>
+        <div class="core-flow-stat"><div class="label">数据更新时间 / 完整度</div><div class="value">--</div><div class="note">${rawData.last_update || '暂无更新时间'}</div></div>`;
+    coverage.textContent = rangeInfo;
+    subtitle.textContent = '当前区间尚无可完整对照的核心产品数据。';
+    tableBody.innerHTML = `<tr><td colspan="5" class="incomplete">暂无产品明细</td></tr>`;
+    ['coreFlow', 'coreFlowCumulative', 'coreProducts'].forEach(key => {
+        if (charts[key]) charts[key].dispose();
+        charts[key] = echarts.init(document.getElementById({
+            coreFlow: 'coreFlowChart',
+            coreFlowCumulative: 'coreFlowCumulativeChart',
+            coreProducts: 'coreProductsChart',
+        }[key]));
+        charts[key].setOption({
+            title: { text: message, left: 'center', top: 'middle', textStyle: { color: '#8a9ab8', fontSize: 14 } },
+        }, true);
+    });
+}
+
+function renderCoreFlow() {
+    const summary = document.getElementById('coreFlowSummary');
+    const coverage = document.getElementById('coreFlowCoverage');
+    const tableBody = document.getElementById('coreProductsBody');
+    const subtitle = document.getElementById('coreFlowSubtitle');
+    const status = document.getElementById('coreFlowStatus');
+    const range = getDateRange();
+    const fundRecords = getCoreFundRecords();
+    const availableDates = Object.keys(fundRecords).sort();
+
+    if (range.length === 0 || availableDates.length === 0) {
+        setCoreEmptyState(summary, coverage, subtitle, tableBody, '暂无核心产品明细', '当前数据文件尚无 9 只核心 ETF 的逐产品历史明细。');
+        return;
+    }
+
+    const firstAvailable = availableDates[0];
+    const lastAvailable = availableDates[availableDates.length - 1];
+    const dailyRows = buildCoreDailyRows(range, fundRecords);
+    if (dailyRows.length === 0) {
+        setCoreEmptyState(
+            summary,
+            coverage,
+            subtitle,
+            tableBody,
+            '当前区间无核心产品数据',
+            `9只核心 ETF 明细覆盖 ${firstAvailable} 至 ${lastAvailable}；当前查询区间没有重叠日期。`
+        );
+        return;
+    }
+
+    const completeRows = dailyRows.filter(row => row.complete);
+    const allDaysComplete = completeRows.length === dailyRows.length;
+    const totalAmount = allDaysComplete ? completeRows.reduce((sum, row) => sum + row.amount, 0) : null;
+    const totalShareChange = allDaysComplete ? completeRows.reduce((sum, row) => sum + row.shareChange, 0) : null;
+    const totalAumChange = allDaysComplete ? completeRows.reduce((sum, row) => sum + row.aumChange, 0) : null;
+    const amountClass = totalAmount > 0 ? 'change-up' : (totalAmount < 0 ? 'change-down' : '');
+    const shareClass = totalShareChange > 0 ? 'change-up' : (totalShareChange < 0 ? 'change-down' : '');
+
+    summary.innerHTML = `
+        <div class="core-flow-stat"><div class="label">区间净申购金额估算</div><div class="value ${amountClass}">${totalAmount === null ? '--' : `${totalAmount >= 0 ? '+' : ''}${totalAmount.toFixed(2)} 亿元`}</div><div class="note">${allDaysComplete ? '逐只产品份额变化×各自当日净值后求和' : '数据不完整，暂不汇总金额'}</div></div>
+        <div class="core-flow-stat"><div class="label">区间份额净变化</div><div class="value ${shareClass}">${totalShareChange === null ? '--' : `${totalShareChange >= 0 ? '+' : ''}${totalShareChange.toFixed(2)} 亿份`}</div><div class="note">期末份额−首日前一交易日份额</div></div>
+        <div class="core-flow-stat"><div class="label">数据更新时间 / 完整度</div><div class="value">${dailyRows.length ? `${completeRows.length}/${dailyRows.length} 天` : '--'}</div><div class="note">${rawData.last_update || '更新时间未知'} · 固定9只产品</div></div>`;
+
+    const hasAdjustedDate = dailyRows.some(row => CORE_SHARE_ADJUSTMENTS['510310']?.[row.date]);
+    const firstBaseline = dailyRows[0].baselineDate || '数据起点';
+    const latestUnmatched = rawData._meta?.last_unmatched;
+    const unmatchedText = latestUnmatched?.count
+        ? ` · 最近采集未匹配 ${latestUnmatched.count} 条，日期 ${latestUnmatched.date}`
+        : '';
+    coverage.textContent = `产品明细覆盖 ${firstAvailable} 至 ${lastAvailable} · 当前计算日 ${dailyRows[0].date} 至 ${dailyRows[dailyRows.length - 1].date} · 首日基准 ${firstBaseline} · ${completeRows.length}/${dailyRows.length} 个交易日可完整计算。${hasAdjustedDate ? '区间含 510310 份额合并日，金额估算已按公告比例校正。' : ''}${unmatchedText}`;
+    subtitle.textContent = `固定9只产品 · 正值为净申购估算，负值为净赎回估算 · 资产规模变化=期末AUM−期初AUM`;
+
+    const qualityForRange = dailyRows.map(row => rawData.fund_quality?.[row.date]).filter(Boolean);
+    const qualityIncomplete = qualityForRange.some(item => item.status !== 'complete' || !item.core_complete);
+    if (!allDaysComplete || qualityIncomplete) {
+        const missingDays = dailyRows.filter(row => !row.complete).slice(0, 6)
+            .map(row => `${row.date}: ${row.validCount}/9（缺 ${row.missingFunds.join('、') || '未知产品'}）`).join('；');
+        status.className = 'core-flow-status is-warning';
+        status.textContent = `区间存在待核验交易日：${missingDays || '质量状态未标记完整'}。未把这些日期合并进区间汇总，避免用部分样本冒充完整口径。`;
+    } else {
+        status.className = 'core-flow-status is-complete';
+        status.textContent = `当前区间 9/9 只产品数据完整，三项指标可同口径核对。区间资产规模变化为 ${totalAumChange >= 0 ? '+' : ''}${totalAumChange.toFixed(2)} 亿元；此值受净值涨跌影响，不能叫净流入。`;
+    }
+
+    const productTotals = CORE_ETF_PRODUCTS.map(product => {
+        let validDays = 0;
+        let shareChange = 0;
+        let amount = 0;
+        let aumChange = 0;
+        for (const row of dailyRows) {
+            const fund = row.funds.find(item => item.code === product.code);
+            if (fund && fund.valid) {
+                validDays += 1;
+                shareChange += fund.shareChange;
+                amount += fund.amount;
+                aumChange += fund.aumChange;
+            }
+        }
+        return { ...product, complete: validDays === dailyRows.length, validDays, shareChange, amount, aumChange };
+    }).sort((a, b) => (b.complete ? b.amount : -Infinity) - (a.complete ? a.amount : -Infinity));
+
+    tableBody.innerHTML = productTotals.map(product => {
+        const sign = value => value > 0 ? '+' : '';
+        const cls = value => value > 0 ? 'change-up' : (value < 0 ? 'change-down' : '');
+        return `<tr>
+            <td>${product.name}<span class="product-target">${product.target} · ${product.code}</span></td>
+            <td class="${product.complete ? cls(product.shareChange) : 'incomplete'}">${product.complete ? `${sign(product.shareChange)}${product.shareChange.toFixed(2)}` : '--'}</td>
+            <td class="${product.complete ? cls(product.amount) : 'incomplete'}">${product.complete ? `${sign(product.amount)}${product.amount.toFixed(2)}` : '--'}</td>
+            <td class="${product.complete ? cls(product.aumChange) : 'incomplete'}">${product.complete ? `${sign(product.aumChange)}${product.aumChange.toFixed(2)}` : '--'}</td>
+            <td class="${product.complete ? '' : 'incomplete'}">${product.validDays}/${dailyRows.length} 天</td>
+        </tr>`;
+    }).join('');
+
+    ['coreFlow', 'coreFlowCumulative', 'coreProducts'].forEach(key => {
+        if (charts[key]) charts[key].dispose();
+        const dom = document.getElementById({
+            coreFlow: 'coreFlowChart',
+            coreFlowCumulative: 'coreFlowCumulativeChart',
+            coreProducts: 'coreProductsChart',
+        }[key]);
+        charts[key] = echarts.init(dom);
+    });
+
+    charts.coreFlow.setOption({
+        tooltip: {
+            trigger: 'axis',
+            axisPointer: { type: 'shadow' },
+            formatter: params => {
+                const row = dailyRows[params[0].dataIndex];
+                if (!row.complete) return `<b>${row.date}</b><br>样本不完整：${row.validCount}/9<br>${row.missingFunds.join('、')}`;
+                const detail = row.funds.map(fund => {
+                    const sign = fund.amount > 0 ? '+' : '';
+                    const color = fund.amount > 0 ? '#e74c3c' : (fund.amount < 0 ? '#27ae60' : '#667085');
+                    const shareSign = fund.shareChange > 0 ? '+' : '';
+                    const adjustmentNote = fund.adjustmentRatio !== 1 ? '（前日份额已按合并比例换算）' : '';
+                    return `${fund.name}: ${shareSign}${fund.shareChange.toFixed(2)} 亿份；金额 <span style="color:${color}">${sign}${fund.amount.toFixed(2)} 亿元</span>${adjustmentNote}`;
+                }).join('<br>');
+                const sign = row.amount > 0 ? '+' : '';
+                return `<b>${row.date}</b><br><b>合计 ${sign}${row.amount.toFixed(2)} 亿元</b><br>${detail}`;
+            },
+        },
+        grid: { left: 62, right: 20, top: 24, bottom: 54 },
+        xAxis: {
+            type: 'category',
+            data: dailyRows.map(row => row.date),
+            axisLabel: { fontSize: 10, rotate: dailyRows.length > 35 ? 35 : 0, interval: Math.max(0, Math.ceil(dailyRows.length / 9) - 1), formatter: value => value.slice(5) },
+        },
+        yAxis: { type: 'value', name: '亿元', nameTextStyle: { fontSize: 11 }, axisLabel: { fontSize: 10 } },
+        dataZoom: dailyRows.length > 80 ? [{ type: 'inside', start: 60, end: 100 }] : [],
+        series: [{
+            name: '净申购金额估算',
+            type: 'bar',
+            barMaxWidth: 22,
+            data: dailyRows.map(row => ({
+                value: row.complete ? Number(row.amount.toFixed(2)) : null,
+                itemStyle: { color: row.amount > 0 ? '#e74c3c' : (row.amount < 0 ? '#27ae60' : '#98a2b3') },
+            })),
+        }],
+    }, true);
+
+    let cumulative = 0;
+    const cumulativeData = dailyRows.map(row => {
+        if (row.complete) cumulative += row.amount;
+        return row.complete ? Number(cumulative.toFixed(2)) : null;
+    });
+    charts.coreFlowCumulative.setOption({
+        tooltip: {
+            trigger: 'axis',
+            formatter: params => {
+                const idx = params[0].dataIndex;
+                const row = dailyRows[idx];
+                const value = cumulativeData[idx];
+                if (!row.complete || value === null) return `<b>${row.date}</b><br>数据不完整，曲线已停止累积`;
+                return `<b>${row.date}</b><br>区间累计净申购估算：<b>${value >= 0 ? '+' : ''}${value.toFixed(2)} 亿元</b><br>当日合计：${row.amount >= 0 ? '+' : ''}${row.amount.toFixed(2)} 亿元`;
+            },
+        },
+        grid: { left: 62, right: 30, top: 24, bottom: 54 },
+        xAxis: {
+            type: 'category',
+            data: dailyRows.map(row => row.date),
+            boundaryGap: false,
+            axisLabel: { fontSize: 10, rotate: dailyRows.length > 35 ? 35 : 0, interval: Math.max(0, Math.ceil(dailyRows.length / 9) - 1), formatter: value => value.slice(5) },
+        },
+        yAxis: { type: 'value', name: '亿元', nameTextStyle: { fontSize: 11 }, axisLabel: { fontSize: 10 } },
+        dataZoom: dailyRows.length > 80 ? [{ type: 'inside', start: 60, end: 100 }] : [],
+        series: [{
+            name: '区间累计净申购估算',
+            type: 'line',
+            smooth: false,
+            symbol: 'circle',
+            symbolSize: 5,
+            lineStyle: { color: '#e67e22', width: 2 },
+            itemStyle: { color: '#e67e22' },
+            areaStyle: { color: 'rgba(230,126,34,0.08)' },
+            data: cumulativeData,
+            connectNulls: false,
+        }],
+    }, true);
+
+    const ranking = productTotals.slice().reverse();
+    charts.coreProducts.setOption({
+        tooltip: {
+            trigger: 'axis',
+            axisPointer: { type: 'shadow' },
+            formatter: params => {
+                const product = ranking[params[0].dataIndex];
+                const sign = value => value > 0 ? '+' : '';
+                return `<b>${product.name}</b>（${product.target} · ${product.code}）<br>`
+                    + `净申购估算：${sign(product.amount)}${product.amount.toFixed(2)} 亿元<br>`
+                    + `份额变化：${sign(product.shareChange)}${product.shareChange.toFixed(2)} 亿份<br>`
+                    + `资产规模变化：${sign(product.aumChange)}${product.aumChange.toFixed(2)} 亿元<br>`
+                    + `完整度：${product.validDays}/${dailyRows.length} 天`;
+            },
+        },
+        grid: { left: 170, right: 40, top: 20, bottom: 35 },
+        xAxis: { type: 'value', name: '亿元', nameTextStyle: { fontSize: 11 }, axisLabel: { fontSize: 10 } },
+        yAxis: {
+            type: 'category',
+            data: ranking.map(item => item.name),
+            axisLabel: { fontSize: 11, width: 140, overflow: 'truncate' },
+        },
+        series: [{
+            name: '净申购金额估算',
+            type: 'bar',
+            barMaxWidth: 20,
+            data: ranking.map(item => ({
+                value: item.complete ? Number(item.amount.toFixed(2)) : null,
+                itemStyle: { color: item.amount > 0 ? '#e74c3c' : (item.amount < 0 ? '#27ae60' : '#98a2b3') },
+            })),
+            label: {
+                show: true,
+                position: 'right',
+                formatter: params => params.value === null ? '不完整' : `${params.value >= 0 ? '+' : ''}${params.value.toFixed(1)}`,
+                fontSize: 9,
+            },
+        }],
+    }, true);
 }
 
 // ============================================================
@@ -2249,10 +2757,15 @@ function renderDetailCharts() {
 function renderAll() {
     mountChartHelpIcons();
     updateMetricExplainer();
-    renderKPIs();
-    renderWaterfall();
-    renderFlowRanking();
-    if (document.getElementById('deepAnalysis').open) renderAdvancedAnalysis();
+    updateSampleVisibility();
+    if (currentSample === 'core') {
+        renderCoreFlow();
+    } else {
+        renderKPIs();
+        renderWaterfall();
+        renderFlowRanking();
+        if (document.getElementById('deepAnalysis').open) renderAdvancedAnalysis();
+    }
     // 统一注册resize处理器
     ensureResizeHandler();
 }
@@ -2285,10 +2798,62 @@ function buildFilename(parts) {
     return `etf-${parts.join('-')}-${ts}`;
 }
 
+function exportCoreCSV() {
+    if (!rawData) {
+        alert('数据尚未加载完成，请稍后再试。');
+        return;
+    }
+    const range = getDateRange();
+    const fundRecords = getCoreFundRecords();
+    const dailyRows = buildCoreDailyRows(range, fundRecords);
+    if (dailyRows.length === 0) {
+        alert('当前区间没有可导出的核心产品数据。');
+        return;
+    }
+
+    const header = ['日期', '基准日期', '完整度', '样本份额变化(亿份)', '样本净申购估算(亿元)', '样本资产规模变化(亿元)'];
+    CORE_ETF_PRODUCTS.forEach(product => {
+        header.push(`${product.name}_份额变化(亿份)`);
+        header.push(`${product.name}_净申购估算(亿元)`);
+        header.push(`${product.name}_资产规模变化(亿元)`);
+    });
+    const rows = [header];
+    dailyRows.forEach(row => {
+        const line = [
+            row.date,
+            row.baselineDate || '',
+            row.complete ? '9/9' : `${row.validCount}/9`,
+            row.complete ? row.shareChange.toFixed(4) : '',
+            row.complete ? row.amount.toFixed(4) : '',
+            row.complete ? row.aumChange.toFixed(4) : '',
+        ];
+        for (const product of CORE_ETF_PRODUCTS) {
+            const fund = row.funds.find(item => item.code === product.code);
+            if (!fund || !fund.valid) {
+                line.push('', '', '');
+            } else {
+                line.push(fund.shareChange.toFixed(4), fund.amount.toFixed(4), fund.aumChange.toFixed(4));
+            }
+        }
+        rows.push(line);
+    });
+
+    const csv = rows.map(row => row.map(cell => {
+        const s = cell === null || cell === undefined ? '' : String(cell);
+        return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    }).join(',')).join('\n');
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
+    triggerDownload(blob, `${buildFilename(['core', '9-etfs', selectedStartDate, selectedEndDate])}.csv`);
+}
+
 // 导出 CSV：当前筛选 + 指标下的明细
 function exportCSV() {
     if (!rawData) {
         alert('数据尚未加载完成，请稍后再试。');
+        return;
+    }
+    if (currentSample === 'core') {
+        exportCoreCSV();
         return;
     }
     const range = getDateRange();
@@ -2373,6 +2938,9 @@ function exportChartImage(chartKey) {
     for (let i = 0; i < byteString.length; i++) ia[i] = byteString.charCodeAt(i);
     const blob = new Blob([ab], { type: mimeType });
     const friendlyName = ({
+        coreFlow: '9只核心ETF净申购估算',
+        coreFlowCumulative: '9只核心ETF区间累计净申购',
+        coreProducts: '9只核心ETF产品贡献排行',
         flow: '区间变化排行',
         heatmap: '强度热图',
         mainChange: '每日净变化贡献',
@@ -2383,6 +2951,22 @@ function exportChartImage(chartKey) {
 
 // 导出所有图表为 PNG（顺序下载）
 function exportAllCharts() {
+    if (currentSample === 'core') {
+        const order = [
+            { key: 'coreFlow', label: '9只核心ETF净申购估算' },
+            { key: 'coreFlowCumulative', label: '9只核心ETF区间累计净申购' },
+            { key: 'coreProducts', label: '9只核心ETF产品贡献排行' },
+        ];
+        let count = 0;
+        for (const { key } of order) {
+            if (charts[key]) {
+                exportChartImage(key);
+                count += 1;
+            }
+        }
+        if (count === 0) alert('当前没有可导出的核心产品图表。');
+        return;
+    }
     const deepAnalysis = document.getElementById('deepAnalysis');
     if (!deepAnalysis.open) {
         deepAnalysis.open = true;
@@ -2391,6 +2975,7 @@ function exportAllCharts() {
     }
 
     const order = [
+        { key: 'coreFlow', label: '9只核心ETF净申购估算' },
         { key: 'flow', label: '区间变化排行' },
         { key: 'heatmap', label: '强度热图' },
         { key: 'mainChange', label: '每日净变化贡献' },

@@ -2,7 +2,7 @@
 """
 ETF 份额历史数据回填脚本
 从上海证券交易所和深圳证券交易所获取历史 ETF 份额数据，
-按标的汇总，建立初始数据文件。
+先按基金代码保存原始明细，再生成指数汇总和质量状态。
 """
 
 import json
@@ -31,6 +31,15 @@ fetch_szse_data = fetch_data_mod.fetch_szse_data
 load_data = fetch_data_mod.load_data
 save_data = fetch_data_mod.save_data
 fetch_target_nav_history = fetch_data_mod.fetch_target_nav_history
+fetch_fund_nav_history = fetch_data_mod.fetch_fund_nav_history
+fetch_core_funds = fetch_data_mod.extract_core_funds
+extract_fund_records_from_frame = fetch_data_mod.extract_fund_records_from_frame
+aggregate_targets_from_fund_records = fetch_data_mod.aggregate_targets_from_fund_records
+extract_core_funds_from_records = fetch_data_mod.extract_core_funds_from_records
+build_fund_quality = fetch_data_mod.build_fund_quality
+merge_fund_record_sets = fetch_data_mod.merge_fund_record_sets
+CORE_ETFS = fetch_data_mod.CORE_ETFS
+CORE_SHARE_ADJUSTMENTS = fetch_data_mod.CORE_SHARE_ADJUSTMENTS
 TARGET_KEYWORDS = fetch_data_mod.TARGET_KEYWORDS
 EXCLUDE_KEYWORDS = fetch_data_mod.EXCLUDE_KEYWORDS
 
@@ -50,9 +59,10 @@ def backfill_szse(start_date: str, end_date: str) -> dict[str, dict[str, float]]
     回填深交所历史数据。
     start_date/end_date: YYYYMMDD 格式
     深交所API限制每次查询不超过6个月；采用90天分段，降低单次响应过大的风险。
-    返回: {date_key(YYYY-MM-DD): {target: shares_yi}}
+    返回基金级明细和未匹配清单，指数聚合稍后由基金级明细生成。
     """
-    result = {}
+    funds = {}
+    unmatched = {}
 
     start = datetime.datetime.strptime(start_date, "%Y%m%d")
     end = datetime.datetime.strptime(end_date, "%Y%m%d")
@@ -74,11 +84,12 @@ def backfill_szse(start_date: str, end_date: str) -> dict[str, dict[str, float]]
             if df is not None and len(df) > 0:
                 for date_val, group in df.groupby("日期"):
                     date_key = pd.Timestamp(date_val).strftime("%Y-%m-%d")
-                    aggregated = aggregate_by_target(group)
-                    yi_data = {t: shares_to_yi(s) for t, s in aggregated.items()}
-                    if yi_data:
-                        result[date_key] = yi_data
-                print(f"  获取到 {len(df)} 条数据，覆盖 {len(result)} 个日期")
+                    day_funds, day_unmatched = extract_fund_records_from_frame("SZSE", group)
+                    if day_funds:
+                        funds[date_key] = day_funds
+                    if day_unmatched:
+                        unmatched[date_key] = day_unmatched
+                print(f"  获取到 {len(df)} 条数据，覆盖 {len(funds)} 个日期")
             else:
                 print("  未获取到数据")
         except Exception as e:
@@ -87,7 +98,7 @@ def backfill_szse(start_date: str, end_date: str) -> dict[str, dict[str, float]]
         chunk_start = chunk_end + datetime.timedelta(days=1)
         time.sleep(1)
 
-    return result
+    return {"funds": funds, "unmatched": unmatched}
 
 
 def backfill_sse(start_date: str, end_date: str) -> dict[str, dict[str, float]]:
@@ -95,9 +106,10 @@ def backfill_sse(start_date: str, end_date: str) -> dict[str, dict[str, float]]:
     回填上交所历史数据。
     上交所API只支持单日查询，需要逐日循环。
     start_date/end_date: YYYYMMDD 格式
-    返回: {date_key(YYYY-MM-DD): {target: shares_yi}}
+    返回基金级明细和未匹配清单，指数聚合稍后由基金级明细生成。
     """
-    result = {}
+    funds = {}
+    unmatched = {}
 
     start = datetime.datetime.strptime(start_date, "%Y%m%d")
     end = datetime.datetime.strptime(end_date, "%Y%m%d")
@@ -138,15 +150,16 @@ def backfill_sse(start_date: str, end_date: str) -> dict[str, dict[str, float]]:
                     print(f"  [warn] 上交所 {date_api} 重试后仍失败，跳过: {e}")
 
         if len(df) > 0:
-            aggregated = aggregate_by_target(df)
-            yi_data = {t: shares_to_yi(s) for t, s in aggregated.items()}
-            if yi_data:
-                result[date_key] = yi_data
+            day_funds, day_unmatched = extract_fund_records_from_frame("SSE", df)
+            if day_funds:
+                funds[date_key] = day_funds
+            if day_unmatched:
+                unmatched[date_key] = day_unmatched
 
         current += datetime.timedelta(days=1)
         time.sleep(0.3)
 
-    return result
+    return {"funds": funds, "unmatched": unmatched}
 
 
 def backfill_all(start_date: str, end_date: str, filepath: str = None):
@@ -169,50 +182,91 @@ def backfill_all(start_date: str, end_date: str, filepath: str = None):
 
     # 先回填深交所
     print("\n[1/2] 回填深交所数据...")
-    szse_data = backfill_szse(start_date, end_date)
-    print(f"深交所回填完成，获取 {len(szse_data)} 个日期的数据")
+    szse_result = backfill_szse(start_date, end_date)
+    szse_data = szse_result["funds"]
+    print(f"深交所回填完成，获取 {len(szse_data)} 个日期的基金明细")
 
     # 再回填上交所
     print("\n[2/2] 回填上交所数据...")
-    sse_data = backfill_sse(start_date, end_date)
-    print(f"上交所回填完成，获取 {len(sse_data)} 个日期的数据")
+    sse_result = backfill_sse(start_date, end_date)
+    sse_data = sse_result["funds"]
+    print(f"上交所回填完成，获取 {len(sse_data)} 个日期的基金明细")
 
-    # 合并数据。已存在日期的份额已经是两所合计值，重跑时保留已有标的，
-    # 只补充记录中尚未出现的标的，避免重复累加历史份额。
+    # 仅在两个交易所均返回数据时覆盖聚合份额，修正简称漏匹配造成的历史偏差。
     print("\n合并数据...")
     data = load_data(filepath)
-    source_dates = sorted(set(szse_data) | set(sse_data))
+    # 两个交易所都返回的交易日才可用于覆盖原始汇总，避免把单所数据当全市场。
+    complete_dates = sorted(set(szse_data) & set(sse_data))
     existing_dates = set(data["records"])
     new_dates = 0
 
-    for date_key in source_dates:
-        combined_targets = set(szse_data.get(date_key, {})) | set(sse_data.get(date_key, {}))
-        date_record = data["records"].setdefault(date_key, {})
+    fund_records = data.setdefault("fund_records", {})
+    core_records = data.setdefault("core_fund_records", {})
+    quality_records = data.setdefault("fund_quality", {})
+    for date_key in complete_dates:
+        merged_funds, conflicts = merge_fund_record_sets(
+            szse_data.get(date_key, {}),
+            sse_data.get(date_key, {}),
+        )
+        fund_records[date_key] = merged_funds
+
+        date_record = aggregate_targets_from_fund_records(merged_funds)
+        old_record = data["records"].get(date_key, {})
+        for special_target in ("白银",):
+            if special_target not in date_record and isinstance(old_record.get(special_target), dict):
+                date_record[special_target] = dict(old_record[special_target])
         if date_key not in existing_dates:
             new_dates += 1
-        for target in combined_targets:
-            if target in date_record:
-                continue
-            shares = szse_data.get(date_key, {}).get(target, 0) + sse_data.get(date_key, {}).get(target, 0)
-            date_record[target] = {"shares": shares, "nav": None, "aum": None}
+        data["records"][date_key] = date_record
+        core_records[date_key] = extract_core_funds_from_records(merged_funds)
 
-    # 用代表 ETF 的历史净值填补/校正所选日期的净值，避免把当前净值
-    # 错误地套到所有历史日期。已存在的份额保持不变。
-    date_keys_to_refresh = [date_key for date_key in source_dates if date_key in data["records"]]
-    targets_to_refresh = {
-        target
+    # 逐基金一次获取整段历史净值，再回填到其出现过的日期，避免代表基金净值
+    # 被套到同一指数下其他产品上。
+    date_keys_to_refresh = complete_dates
+    unique_codes = sorted({
+        code
         for date_key in date_keys_to_refresh
-        for target in data["records"][date_key]
-    }
-    print(f"\n回填 {len(targets_to_refresh)} 个标的在所选日期内的历史净值...")
-    for target in sorted(targets_to_refresh):
-        nav_history = fetch_target_nav_history(target, date_keys_to_refresh)
+        for code in fund_records.get(date_key, {})
+    })
+    print(f"\n回填 {len(unique_codes)} 只 ETF 的产品级历史净值...")
+    for code in unique_codes:
+        definition = CORE_ETFS.get(code, {})
+        label = definition.get("name") or code
+        nav_history = fetch_fund_nav_history(code, date_keys_to_refresh, label=label)
         for date_key, nav in nav_history.items():
-            rec = data["records"].get(date_key, {}).get(target)
-            if rec is not None:
-                rec["nav"] = round(nav, 4)
-                if rec.get("shares") is not None:
-                    rec["aum"] = round(rec["shares"] * rec["nav"], 2)
+            fund = fund_records.get(date_key, {}).get(code)
+            if fund is not None:
+                fund["nav"] = round(nav, 4)
+                fund["aum"] = round(fund["shares"] * fund["nav"], 2)
+
+    # 净值补齐后重算指数汇总和核心明细，AUM 由各基金 AUM 求和。
+    for date_key in complete_dates:
+        merged_funds = fund_records.get(date_key, {})
+        date_record = aggregate_targets_from_fund_records(merged_funds)
+        old_record = data["records"].get(date_key, {})
+        for special_target in ("白银",):
+            if special_target not in date_record and isinstance(old_record.get(special_target), dict):
+                date_record[special_target] = dict(old_record[special_target])
+        data["records"][date_key] = date_record
+        core_records[date_key] = extract_core_funds_from_records(merged_funds)
+
+        day_unmatched = []
+        for exchange in ("SSE", "SZSE"):
+            day_unmatched.extend(
+                (sse_result if exchange == "SSE" else szse_result)
+                .get("unmatched", {})
+                .get(date_key, [])
+            )
+        quality_records[date_key] = build_fund_quality(
+            date_key,
+            {
+                "SSE": date_key in sse_data,
+                "SZSE": date_key in szse_data,
+            },
+            merged_funds,
+            date_record,
+            day_unmatched,
+        )
 
     all_targets = {
         target
@@ -223,13 +277,23 @@ def backfill_all(start_date: str, end_date: str, filepath: str = None):
     # 按日期排序
     sorted_records = dict(sorted(data["records"].items()))
     data["records"] = sorted_records
-    data["last_update"] = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    data["fund_records"] = dict(sorted(fund_records.items()))
+    data["core_fund_records"] = dict(sorted(core_records.items()))
+    data["fund_quality"] = dict(sorted(quality_records.items()))
+    meta = data.setdefault("_meta", {})
+    meta["data_model"] = "fund-detail-v1"
+    meta["core_funds"] = sorted(CORE_ETFS)
+    meta["share_adjustments"] = CORE_SHARE_ADJUSTMENTS
+    data["last_update"] = fetch_data_mod.beijing_now().strftime("%Y-%m-%d %H:%M:%S")
 
     total_dates = len(data["records"])
 
     print(f"\n回填完成！")
     print(f"  总日期数: {total_dates}")
-    print(f"  新增日期: {new_dates}（已有份额不重复累加）")
+    print(f"  校正交易日: {len(complete_dates)}")
+    print(f"  新增日期: {new_dates}")
+    print(f"  基金级明细日期: {len(fund_records)}")
+    print(f"  核心ETF明细日期: {len(core_records)}")
     print(f"  覆盖标的: {sorted(all_targets)}")
 
     save_data(filepath, data)

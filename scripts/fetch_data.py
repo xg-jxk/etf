@@ -2,8 +2,8 @@
 """
 ETF 份额数据获取脚本
 从上海证券交易所和深圳证券交易所获取每日 ETF 份额数据，
-按标的汇总（忽略不同基金公司），存储为 JSON 文件供前端展示。
-同时获取单位净值数据，用于计算资产规模。
+按基金代码保存交易所、份额和净值明细，再由明细生成指数汇总，
+存储为 JSON 文件供前端展示。同时记录未匹配代码和日度质量状态。
 """
 
 import json
@@ -43,6 +43,7 @@ except Exception as e:
 
 
 BEIJING_TZ = datetime.timezone(datetime.timedelta(hours=8))
+NAV_CACHE = {}
 
 
 def beijing_now() -> datetime.datetime:
@@ -99,6 +100,26 @@ TARGET_KEYWORDS = [
 # 注意：LOF 不再排除，因为国投白银LOF(161226)需要被纳入白银标的
 EXCLUDE_KEYWORDS = ["联接", "增强"]
 
+# 新闻对照样本：按基金代码固定 9 只产品，避免简称变化造成漏计。
+CORE_ETFS = {
+    "510300": {"name": "沪深300ETF华泰柏瑞", "target": "沪深300"},
+    "510310": {"name": "沪深300ETF易方达", "target": "沪深300"},
+    "510330": {"name": "沪深300ETF华夏", "target": "沪深300"},
+    "159919": {"name": "沪深300ETF嘉实", "target": "沪深300"},
+    "510050": {"name": "上证50ETF华夏", "target": "上证50"},
+    "510500": {"name": "中证500ETF南方", "target": "中证500"},
+    "512100": {"name": "中证1000ETF南方", "target": "中证1000"},
+    "159915": {"name": "创业板ETF易方达", "target": "创业板指"},
+    "588000": {"name": "科创50ETF华夏", "target": "科创50"},
+}
+
+# 已公告的份额合并/拆分。金额估算时仅调整前一日份额，不修改原始份额变化。
+CORE_SHARE_ADJUSTMENTS = {
+    "510310": {
+        "2024-09-20": 0.49977589,
+    },
+}
+
 # 优先级排除：当名称同时匹配多个标的时，某些特定组合优先排除其他
 NEGATIVE_KEYWORDS = {
     "有色金属": ["工业"],  # 工业有色不算"有色金属"标的
@@ -135,6 +156,16 @@ def match_target(name: str) -> str | None:
             if kw in name:
                 return target
     return None
+
+
+def normalize_fund_code(value) -> str:
+    """统一交易所代码格式，兼容数值列被读成 510300.0 的情况。"""
+    if pd.isna(value):
+        return ""
+    code = str(value).strip()
+    if code.endswith(".0"):
+        code = code[:-2]
+    return code.zfill(6) if code.isdigit() else code
 
 
 def _fetch_exchange_data(exchange: str, fetcher, date_str: str) -> pd.DataFrame:
@@ -219,7 +250,7 @@ def aggregate_by_target(df: pd.DataFrame) -> dict[str, float]:
         code_to_target[str(code)] = target
 
     for _, row in df.iterrows():
-        code = str(row["基金代码"]).strip()
+        code = normalize_fund_code(row["基金代码"])
         name = str(row["基金简称"])
         shares = row["基金份额"]
 
@@ -227,12 +258,7 @@ def aggregate_by_target(df: pd.DataFrame) -> dict[str, float]:
         if pd.isna(shares) or shares == 0:
             continue
 
-        # 1. 先按代码精确匹配
-        target = code_to_target.get(code)
-
-        # 2. 否则按名称关键词匹配
-        if target is None:
-            target = match_target(name)
+        target, _ = resolve_fund_target(code, name)
 
         if target is None:
             continue
@@ -253,11 +279,222 @@ CODE_TO_TARGET = {
     "510100": "上证50",     # SZ50ETF (实际上跟踪上证50)
     "510710": "上证50",     # 上50ETF
     "510600": "上证50",     # 沪50ETF
-    "510050": "上证50",
     "510850": "上证50",     # 工银上50
     "510190": "上证50",     # 上证50基
     "510800": "上证50",     # 上证50
+    "510300": "沪深300",
+    "510310": "沪深300",
+    "510330": "沪深300",
+    "159919": "沪深300",
+    "510500": "中证500",
+    "512100": "中证1000",
+    "159915": "创业板指",
+    "588000": "科创50",
 }
+
+
+def exchange_for_code(code: str) -> str | None:
+    """根据基金代码推断交易所，用于升级缺少来源字段的旧数据。"""
+    if not code:
+        return None
+    if code.startswith(("159", "161", "163", "164", "165", "166", "167", "168", "169")):
+        return "SZSE"
+    if code.startswith(("510", "511", "512", "513", "515", "516", "517", "518", "560", "561", "562", "563", "588", "589")):
+        return "SSE"
+    return None
+
+
+def resolve_fund_target(code: str, name: str) -> tuple[str | None, str | None]:
+    """按基金代码优先匹配指数；代码未配置时才允许用简称兜底。"""
+    target = CODE_TO_TARGET.get(code)
+    if target:
+        return target, "code"
+    target = match_target(name)
+    if target:
+        return target, "name"
+    return None, None
+
+
+def extract_fund_records_from_frame(
+    exchange: str,
+    frame: pd.DataFrame,
+) -> tuple[dict[str, dict], list[dict]]:
+    """提取跟踪范围内 ETF 的基金级原始明细，同时记录未匹配代码。
+
+    返回 (fund_records, unmatched)。fund_records 的 key 为基金代码，
+    份额单位已转换为亿份；exchange 使用稳定的 SSE/SZSE 标识。
+    """
+    funds = {}
+    unmatched = []
+    seen_codes = set()
+
+    for _, row in frame.iterrows():
+        code = normalize_fund_code(row.get("基金代码"))
+        name = str(row.get("基金简称") or "").strip()
+        shares = pd.to_numeric(row.get("基金份额"), errors="coerce")
+
+        if not code:
+            if name:
+                unmatched.append({"code": "", "name": name, "exchange": exchange, "reason": "empty_code"})
+            continue
+        if code in seen_codes:
+            continue
+        seen_codes.add(code)
+
+        if pd.isna(shares) or shares <= 0:
+            unmatched.append({"code": code, "name": name, "exchange": exchange, "reason": "invalid_shares"})
+            continue
+
+        target, match_source = resolve_fund_target(code, name)
+        if not target:
+            unmatched.append({"code": code, "name": name, "exchange": exchange, "reason": "unmatched_name"})
+            continue
+
+        funds[code] = {
+            "code": code,
+            "name": name or CORE_ETFS.get(code, {}).get("name", code),
+            "exchange": exchange,
+            "shares": shares_to_yi(float(shares)),
+            "target": target,
+            "match_source": match_source,
+            "nav": None,
+            "aum": None,
+        }
+
+    return funds, unmatched
+
+
+def aggregate_targets_from_fund_records(fund_records: dict[str, dict]) -> dict[str, dict]:
+    """由基金级明细生成指数汇总，AUM 使用逐基金 AUM 求和。"""
+    result = {}
+    for fund in fund_records.values():
+        target = fund.get("target")
+        if not target:
+            continue
+        target_data = result.setdefault(
+            target,
+            {"shares": 0.0, "nav": None, "aum": 0.0},
+        )
+        shares = fund.get("shares")
+        aum = fund.get("aum")
+        if shares is None:
+            continue
+        target_data["shares"] = round(target_data["shares"] + float(shares), 4)
+        if aum is not None:
+            target_data["aum"] = round((target_data.get("aum") or 0.0) + float(aum), 2)
+
+    for target_data in result.values():
+        if target_data.get("aum") is not None and target_data["shares"]:
+            target_data["nav"] = round(target_data["aum"] / target_data["shares"], 4)
+        else:
+            target_data["aum"] = None
+    return result
+
+
+def extract_core_funds_from_records(fund_records: dict[str, dict]) -> dict[str, dict]:
+    """从基金级明细提取固定 9 只核心 ETF，保留交易所来源字段。"""
+    result = {}
+    for code, definition in CORE_ETFS.items():
+        fund = fund_records.get(code)
+        if not fund:
+            continue
+        result[code] = {
+            "name": definition["name"],
+            "target": definition["target"],
+            "exchange": fund.get("exchange"),
+            "shares": fund.get("shares"),
+            "nav": fund.get("nav"),
+            "aum": fund.get("aum"),
+        }
+    return result
+
+
+def build_fund_quality(
+    date_str: str,
+    exchange_status: dict[str, bool],
+    fund_records: dict[str, dict],
+    target_records: dict[str, dict],
+    unmatched: list[dict],
+) -> dict:
+    """生成单日质量标记，任何核心产品或净值缺失都不标为完整。"""
+    core_missing = sorted(set(CORE_ETFS) - set(fund_records))
+    core_nav_missing = sorted(
+        code
+        for code in CORE_ETFS
+        if code in fund_records and fund_records[code].get("nav") is None
+    )
+    tracked_nav_missing = sorted(
+        code
+        for code, fund in fund_records.items()
+        if fund.get("nav") is None
+    )
+    inconsistencies = []
+    for code, definition in CORE_ETFS.items():
+        fund = fund_records.get(code)
+        if not fund or fund.get("shares") is None:
+            continue
+        target = target_records.get(definition["target"])
+        if not target or target.get("shares") is None:
+            continue
+        if float(target["shares"]) + 1e-6 < float(fund["shares"]):
+            inconsistencies.append(
+                f"{code}: 指数汇总 {target['shares']:.4f} < 单品 {fund['shares']:.4f}"
+            )
+
+    exchanges_complete = all(exchange_status.values())
+    complete = bool(
+        exchanges_complete
+        and fund_records
+        and not core_missing
+        and not core_nav_missing
+        and not tracked_nav_missing
+        and not inconsistencies
+    )
+    status = "complete" if complete else "pending_review"
+    if not exchanges_complete:
+        status = "invalid"
+
+    return {
+        "date": date_str,
+        "status": status,
+        "exchanges": exchange_status,
+        "tracked_fund_count": len(fund_records),
+        "target_count": len(target_records),
+        "core_complete": not core_missing and not core_nav_missing,
+        "core_missing": core_missing,
+        "core_nav_missing": core_nav_missing,
+        "tracked_nav_missing": tracked_nav_missing,
+        "tracked_nav_missing_count": len(tracked_nav_missing),
+        "unmatched_count": len(unmatched),
+        "unmatched": unmatched[:20],
+        "inconsistencies": inconsistencies,
+    }
+
+
+def merge_fund_record_sets(*sets: dict[str, dict]) -> tuple[dict[str, dict], list[dict]]:
+    """合并不同交易所的基金明细；同代码冲突时保留份额较大的一方并记录。"""
+    merged = {}
+    conflicts = []
+    for fund_set in sets:
+        for code, fund in fund_set.items():
+            existing = merged.get(code)
+            if existing is None:
+                merged[code] = dict(fund)
+                continue
+            if float(fund.get("shares") or 0) > float(existing.get("shares") or 0):
+                conflicts.append({
+                    "code": code,
+                    "kept": fund.get("exchange"),
+                    "dropped": existing.get("exchange"),
+                })
+                merged[code] = dict(fund)
+            else:
+                conflicts.append({
+                    "code": code,
+                    "kept": existing.get("exchange"),
+                    "dropped": fund.get("exchange"),
+                })
+    return merged, conflicts
 
 
 def get_representative_etf_code(target: str) -> str | None:
@@ -309,8 +546,17 @@ def fetch_target_nav(target: str, date_str: str = None) -> float | None:
     code = get_representative_etf_code(target)
     if not code:
         return None
+    return fetch_fund_nav(code, date_str, label=f"{target}({code})")
+
+
+def fetch_fund_nav(code: str, date_str: str = None, label: str = None) -> float | None:
+    """获取单只 ETF 指定日期的单位净值，并在同一运行中缓存结果。"""
+    requested_date = date_str.replace("-", "") if date_str else None
+    cache_key = (str(code), requested_date or "latest")
+    if cache_key in NAV_CACHE:
+        return NAV_CACHE[cache_key]
+
     try:
-        requested_date = date_str.replace("-", "") if date_str else None
         if requested_date:
             df = _fetch_nav_history_frame(code, requested_date, requested_date)
         else:
@@ -318,16 +564,20 @@ def fetch_target_nav(target: str, date_str: str = None) -> float | None:
             df = _fetch_nav_history_frame(code, recent_start)
         if df is not None and len(df) > 0 and "单位净值" in df.columns:
             if date_str is None:
-                return float(df["单位净值"].iloc[-1])
-            if "净值日期" not in df.columns:
-                return None
-            df["净值日期"] = pd.to_datetime(df["净值日期"], errors="coerce").dt.strftime("%Y-%m-%d")
-            normalized_date = f"{date_str[:4]}-{date_str[4:6]}-{date_str[6:8]}" if len(date_str) == 8 else date_str
-            row = df[df["净值日期"] == normalized_date]
-            if len(row) > 0:
-                return float(row["单位净值"].iloc[0])
+                value = float(df["单位净值"].iloc[-1])
+                NAV_CACHE[cache_key] = value
+                return value
+            if "净值日期" in df.columns:
+                df["净值日期"] = pd.to_datetime(df["净值日期"], errors="coerce").dt.strftime("%Y-%m-%d")
+                normalized_date = f"{date_str[:4]}-{date_str[4:6]}-{date_str[6:8]}" if len(date_str) == 8 else date_str
+                row = df[df["净值日期"] == normalized_date]
+                if len(row) > 0:
+                    value = float(row["单位净值"].iloc[0])
+                    NAV_CACHE[cache_key] = value
+                    return value
     except Exception as e:
-        print(f"[warn] 获取 {target}({code}) 净值失败: {e}")
+        print(f"[warn] 获取 {label or code} 净值失败: {e}")
+    NAV_CACHE[cache_key] = None
     return None
 
 
@@ -341,6 +591,11 @@ def fetch_target_nav_history(target: str, date_keys: list = None) -> dict:
     code = get_representative_etf_code(target)
     if not code:
         return {}
+    return fetch_fund_nav_history(code, date_keys, label=f"{target}({code})")
+
+
+def fetch_fund_nav_history(code: str, date_keys: list = None, label: str = None) -> dict:
+    """获取单只 ETF 的历史净值，返回 {YYYY-MM-DD: 单位净值}。"""
     try:
         if date_keys:
             start_date = min(date_keys).replace("-", "")
@@ -353,13 +608,13 @@ def fetch_target_nav_history(target: str, date_keys: list = None) -> dict:
             df["净值日期"] = pd.to_datetime(df["净值日期"], errors="coerce").dt.strftime("%Y-%m-%d")
             result = {}
             for _, row in df.iterrows():
-                date_key = str(row['净值日期'])
+                date_key = str(row["净值日期"])
                 nav = pd.to_numeric(row["单位净值"], errors="coerce")
                 if pd.notna(nav) and (date_keys is None or date_key in date_keys):
                     result[date_key] = float(nav)
             return result
     except Exception as e:
-        print(f"[warn] 获取 {target}({code}) 历史净值失败: {e}")
+        print(f"[warn] 获取 {label or code} 历史净值失败: {e}")
     return {}
 
 
@@ -391,8 +646,21 @@ def load_data(filepath: str) -> dict:
     """加载已有的 JSON 数据文件"""
     if os.path.exists(filepath):
         with open(filepath, "r", encoding="utf-8") as f:
-            return json.load(f)
-    return {"last_update": "", "records": {}}
+            data = json.load(f)
+            data.setdefault("records", {})
+            data.setdefault("core_fund_records", {})
+            data.setdefault("fund_records", {})
+            data.setdefault("fund_quality", {})
+            data.setdefault("_meta", {})
+            return data
+    return {
+        "last_update": "",
+        "records": {},
+        "core_fund_records": {},
+        "fund_records": {},
+        "fund_quality": {},
+        "_meta": {},
+    }
 
 
 def save_data(filepath: str, data: dict):
@@ -427,12 +695,36 @@ def shares_to_yi(shares: float) -> float:
     return round(shares / 1e8, 4)
 
 
+def extract_core_funds(df: pd.DataFrame) -> dict[str, dict]:
+    """按固定基金代码提取 9 只核心 ETF 的份额明细。"""
+    fund_records, _ = extract_fund_records_from_frame("", df)
+    return extract_core_funds_from_records(fund_records)
+
+
+def enrich_fund_records_with_nav(
+    fund_records: dict[str, dict],
+    date_str: str,
+) -> tuple[dict[str, dict], list[str]]:
+    """为基金级明细补齐当日净值，并计算每只基金的 AUM。"""
+    missing = []
+    for code, fund in fund_records.items():
+        nav = fetch_fund_nav(code, date_str, label=f"{fund.get('name') or code}({code})")
+        if nav is None:
+            missing.append(code)
+            fund["nav"] = None
+            fund["aum"] = None
+            continue
+        fund["nav"] = round(nav, 4)
+        fund["aum"] = round(float(fund["shares"]) * nav, 2)
+    return fund_records, missing
+
+
 def fetch_daily_data(date_str: str = None) -> dict:
     """
     获取指定日期的ETF份额数据，按标的汇总，并附加单位净值。
     优先使用交易所官方数据，备选东方财富实时数据。
     date_str: YYYYMMDD 格式，默认为今天
-    返回 dict: {标的名称: {"shares": 份额(亿份), "nav": 单位净值, "aum": 资产规模(亿元)}}
+    返回基金级明细、指数聚合、9 只核心 ETF 和日度质量状态。
     """
     if date_str is None:
         date_str = beijing_now().strftime("%Y%m%d")
@@ -446,7 +738,7 @@ def fetch_daily_data(date_str: str = None) -> dict:
     # 不允许用单一交易所的数据覆盖完整的同日记录。
     if sse_df.empty and szse_df.empty:
         print(f"[warn] {date_str} 两个交易所均未返回数据，可能是非交易日；不更新文件", flush=True)
-        return {}
+        return {"targets": {}, "core_funds": {}, "funds": {}, "quality": {}, "unmatched": []}
     if sse_df.empty or szse_df.empty:
         missing_exchange = "上交所" if sse_df.empty else "深交所"
         available_exchange = "深交所" if sse_df.empty else "上交所"
@@ -454,28 +746,26 @@ def fetch_daily_data(date_str: str = None) -> dict:
             f"{date_str} 只获取到{available_exchange}数据，{missing_exchange}数据缺失；拒绝保存不完整记录"
         )
 
-    # 合并上交所和深交所数据
     combined_df = pd.concat([sse_df, szse_df], ignore_index=True)
-
     print(f"共获取 {len(combined_df)} 条 ETF 数据", flush=True)
 
-    # 按标的汇总份额
-    aggregated = aggregate_by_target(combined_df)
+    sse_funds, sse_unmatched = extract_fund_records_from_frame("SSE", sse_df)
+    szse_funds, szse_unmatched = extract_fund_records_from_frame("SZSE", szse_df)
+    fund_records, _ = merge_fund_record_sets(sse_funds, szse_funds)
+    unmatched = sse_unmatched + szse_unmatched
+    if unmatched:
+        print(
+            f"[warn] 未匹配或异常 ETF {len(unmatched)} 条，前 10 条: "
+            + ", ".join(
+                f"{item['code'] or '(空代码)'}:{item['name'] or '(空简称)'}"
+                for item in unmatched[:10]
+            ),
+            flush=True,
+        )
 
-    # 转换日期格式为 YYYY-MM-DD
     iso_date = f"{date_str[:4]}-{date_str[4:6]}-{date_str[6:8]}"
-
-    # 转换为亿份并附加净值（使用该日期的NAV）
-    result = {}
-    for target, shares in aggregated.items():
-        shares_yi = shares_to_yi(shares)
-        # 获取该标的代表ETF在指定日期的净值（而非最新值）
-        nav = fetch_target_nav(target, date_str=iso_date)
-        result[target] = {
-            "shares": shares_yi,
-            "nav": round(nav, 4) if nav is not None else None,
-            "aum": round(shares_yi * nav, 2) if nav is not None else None,
-        }
+    fund_records, _ = enrich_fund_records_with_nav(fund_records, iso_date)
+    result = aggregate_targets_from_fund_records(fund_records)
 
     # 特殊处理：白银LOF(161226)
     # 白银目前没有场内ETF，只有国投白银LOF(161226)
@@ -500,7 +790,27 @@ def fetch_daily_data(date_str: str = None) -> dict:
         nav_str = f"净值:{info['nav']:.4f}" if info['nav'] else "净值:--"
         print(f"  {target}: {info['shares']:.4f} 亿份 | {nav_str}", flush=True)
 
-    return result
+    core_funds = extract_core_funds_from_records(fund_records)
+    missing_core = sorted(set(CORE_ETFS) - set(core_funds))
+    if missing_core:
+        print(f"[warn] 核心ETF样本缺失 {len(missing_core)}/{len(CORE_ETFS)} 只: {', '.join(missing_core)}", flush=True)
+    quality = build_fund_quality(
+        iso_date,
+        {"SSE": not sse_df.empty, "SZSE": not szse_df.empty},
+        fund_records,
+        result,
+        unmatched,
+    )
+    if quality["inconsistencies"]:
+        print(f"[error] 指数汇总一致性异常: {'; '.join(quality['inconsistencies'])}", flush=True)
+
+    return {
+        "targets": result,
+        "core_funds": core_funds,
+        "funds": fund_records,
+        "quality": quality,
+        "unmatched": unmatched,
+    }
 
 
 def update_data_file(filepath: str = None, date_str: str = None):
@@ -533,21 +843,42 @@ def update_data_file(filepath: str = None, date_str: str = None):
     # 获取数据
     daily_data = fetch_daily_data(date_api)
 
-    if not daily_data:
+    target_data = daily_data.get("targets", {})
+    core_fund_data = daily_data.get("core_funds", {})
+    fund_data = daily_data.get("funds", {})
+    quality = daily_data.get("quality", {})
+    unmatched = daily_data.get("unmatched", [])
+    if not target_data and not fund_data:
         print(f"[warn] 未能获取 {date_key} 的数据，不更新文件", flush=True)
         return
 
     # 更新数据
     existing_record = data["records"].get(date_key, {})
     if isinstance(existing_record, dict):
-        data["records"][date_key] = {**existing_record, **daily_data}
+        data["records"][date_key] = {**existing_record, **target_data}
     else:
-        data["records"][date_key] = daily_data
+        data["records"][date_key] = target_data
+    data.setdefault("core_fund_records", {})[date_key] = core_fund_data
+    data.setdefault("fund_records", {})[date_key] = fund_data
+    data.setdefault("fund_quality", {})[date_key] = quality
+    meta = data.setdefault("_meta", {})
+    meta["data_model"] = "fund-detail-v1"
+    meta["core_funds"] = sorted(CORE_ETFS)
+    meta["share_adjustments"] = CORE_SHARE_ADJUSTMENTS
+    if unmatched:
+        meta["last_unmatched"] = {
+            "date": date_key,
+            "count": len(unmatched),
+            "items": unmatched[:50],
+        }
     data["last_update"] = beijing_now().strftime("%Y-%m-%d %H:%M:%S")
 
     # 按日期排序
     sorted_records = dict(sorted(data["records"].items()))
     data["records"] = sorted_records
+    data["core_fund_records"] = dict(sorted(data["core_fund_records"].items()))
+    data["fund_records"] = dict(sorted(data["fund_records"].items()))
+    data["fund_quality"] = dict(sorted(data["fund_quality"].items()))
 
     # 保存
     save_data(filepath, data)
