@@ -1,5 +1,5 @@
 {
-  "last_update": "2026-12-25 00:11:50",
+  "last_update": "2026-12-26 00:15:52",
   "records": {
     "2020-01-02": {
       "半导体": {
@@ -138129,6 +138129,113 @@
         "nav": 1.1171,
         "aum": 81.79
       }
+    },
+    "2026-12-25": {
+      "上证50": {
+        "shares": 280.3235,
+        "nav": 2.8251,
+        "aum": 791.94
+      },
+      "沪深300": {
+        "shares": 1579.7634,
+        "nav": 3.9392,
+        "aum": 6223.02
+      },
+      "中证500": {
+        "shares": 283.4178,
+        "nav": 4.5128,
+        "aum": 1279.02
+      },
+      "中证A500": {
+        "shares": 1903.6254,
+        "nav": 1.0188,
+        "aum": 1939.46
+      },
+      "中证1000": {
+        "shares": 379.3407,
+        "nav": 2.434,
+        "aum": 923.31
+      },
+      "有色金属": {
+        "shares": 338.6856,
+        "nav": 1.0279,
+        "aum": 348.14
+      },
+      "半导体": {
+        "shares": 1436.0565,
+        "nav": 0.6415,
+        "aum": 921.3
+      },
+      "芯片": {
+        "shares": 612.0095,
+        "nav": 0.9014,
+        "aum": 551.64
+      },
+      "创新药": {
+        "shares": 993.6289,
+        "nav": 0.8858,
+        "aum": 880.14
+      },
+      "光伏": {
+        "shares": 153.3471,
+        "nav": 0.5619,
+        "aum": 86.17
+      },
+      "黄金": {
+        "shares": 392.2946,
+        "nav": 5.8083,
+        "aum": 2278.56
+      },
+      "机器人": {
+        "shares": 565.8391,
+        "nav": 1.0592,
+        "aum": 599.34
+      },
+      "科创50": {
+        "shares": 2242.3368,
+        "nav": 1.2137,
+        "aum": 2721.56
+      },
+      "科创半导体": {
+        "shares": 923.8545,
+        "nav": 0.7022,
+        "aum": 648.73
+      },
+      "科创100": {
+        "shares": 93.149,
+        "nav": 1.2351,
+        "aum": 115.05
+      },
+      "科创芯片": {
+        "shares": 634.4118,
+        "nav": 0.8461,
+        "aum": 536.75
+      },
+      "双创50": {
+        "shares": 99.9303,
+        "nav": 0.7251,
+        "aum": 72.46
+      },
+      "创业板指": {
+        "shares": 1872.0758,
+        "nav": 1.3669,
+        "aum": 2559.01
+      },
+      "深证100": {
+        "shares": 15.3505,
+        "nav": 2.254,
+        "aum": 34.6
+      },
+      "国证2000": {
+        "shares": 6.9205,
+        "nav": 1.0375,
+        "aum": 7.18
+      },
+      "白银": {
+        "shares": 71.796,
+        "nav": 1.1392,
+        "aum": 81.79
+      }
     }
   },
   "_meta": {
@@ -138152,8 +138259,8 @@
     },
     "raw_detail_scope": "core_only_upgrade",
     "last_unmatched": {
-      "date": "2026-12-24",
-      "count": 1392,
+      "date": "2026-12-25",
+      "count": 1393,
       "items": [
         {
           "code": "510010",
@@ -185813,6 +185920,80 @@
         "shares": 1070.1267,
         "nav": 1.337,
         "aum": 1430.76
+      }
+    },
+    "2026-12-25": {
+      "510300": {
+        "name": "沪深300ETF华泰柏瑞",
+        "target": "沪深300",
+        "exchange": "SSE",
+        "shares": 681.4669,
+        "nav": 3.9802,
+        "aum": 2712.37
+      },
+      "510310": {
+        "name": "沪深300ETF易方达",
+        "target": "沪深300",
+        "exchange": "SSE",
+        "shares": 374.6584,
+        "nav": 3.8684,
+        "aum": 1449.33
+      },
+      "510330": {
+        "name": "沪深300ETF华夏",
+        "target": "沪深300",
+        "exchange": "SSE",
+        "shares": 252.2275,
+        "nav": 4.1513,
+        "aum": 1047.07
+      },
+      "159919": {
+        "name": "沪深300ETF嘉实",
+        "target": "沪深300",
+        "exchange": "SZSE",
+        "shares": 212.5102,
+        "nav": 4.154,
+        "aum": 882.77
+      },
+      "510050": {
+        "name": "上证50ETF华夏",
+        "target": "上证50",
+        "exchange": "SSE",
+        "shares": 267.7567,
+        "nav": 2.8271,
+        "aum": 756.97
+      },
+      "510500": {
+        "name": "中证500ETF南方",
+        "target": "中证500",
+        "exchange": "SSE",
+        "shares": 143.2297,
+        "nav": 6.3597,
+        "aum": 910.9
+      },
+      "512100": {
+        "name": "中证1000ETF南方",
+        "target": "中证1000",
+        "exchange": "SSE",
+        "shares": 311.0322,
+        "nav": 2.4197,
+        "aum": 752.6
+      },
+      "159915": {
+        "name": "创业板ETF易方达",
+        "target": "创业板指",
+        "exchange": "SZSE",
+        "shares": 651.5645,
+        "nav": 2.2048,
+        "aum": 1436.57
+      },
+      "588000": {
+        "name": "科创50ETF华夏",
+        "target": "科创50",
+        "exchange": "SSE",
+        "shares": 1069.7667,
+        "nav": 1.3073,
+        "aum": 1398.51
       }
     }
   },
@@ -266172,6 +266353,3458 @@
         "nav": 0.8155,
         "aum": 211.47
       }
+    },
+    "2026-12-25": {
+      "510050": {
+        "code": "510050",
+        "name": "50ETF",
+        "exchange": "SSE",
+        "shares": 267.7567,
+        "target": "上证50",
+        "match_source": "code",
+        "nav": 2.8271,
+        "aum": 756.97
+      },
+      "510100": {
+        "code": "510100",
+        "name": "SZ50ETF",
+        "exchange": "SSE",
+        "shares": 8.9781,
+        "target": "上证50",
+        "match_source": "code",
+        "nav": 2.8385,
+        "aum": 25.48
+      },
+      "510190": {
+        "code": "510190",
+        "name": "上证50基",
+        "exchange": "SSE",
+        "shares": 0.2365,
+        "target": "上证50",
+        "match_source": "code",
+        "nav": 4.1107,
+        "aum": 0.97
+      },
+      "510300": {
+        "code": "510300",
+        "name": "300ETF",
+        "exchange": "SSE",
+        "shares": 681.4669,
+        "target": "沪深300",
+        "match_source": "code",
+        "nav": 3.9802,
+        "aum": 2712.37
+      },
+      "510310": {
+        "code": "510310",
+        "name": "HS300ETF",
+        "exchange": "SSE",
+        "shares": 374.6584,
+        "target": "沪深300",
+        "match_source": "code",
+        "nav": 3.8684,
+        "aum": 1449.33
+      },
+      "510330": {
+        "code": "510330",
+        "name": "华夏300",
+        "exchange": "SSE",
+        "shares": 252.2275,
+        "target": "沪深300",
+        "match_source": "code",
+        "nav": 4.1513,
+        "aum": 1047.07
+      },
+      "510500": {
+        "code": "510500",
+        "name": "500ETF",
+        "exchange": "SSE",
+        "shares": 143.2297,
+        "target": "中证500",
+        "match_source": "code",
+        "nav": 6.3597,
+        "aum": 910.9
+      },
+      "510600": {
+        "code": "510600",
+        "name": "沪50ETF",
+        "exchange": "SSE",
+        "shares": 0.1302,
+        "target": "上证50",
+        "match_source": "code",
+        "nav": 3.6809,
+        "aum": 0.48
+      },
+      "510710": {
+        "code": "510710",
+        "name": "上50ETF",
+        "exchange": "SSE",
+        "shares": 1.0192,
+        "target": "上证50",
+        "match_source": "code",
+        "nav": 4.117,
+        "aum": 4.2
+      },
+      "510800": {
+        "code": "510800",
+        "name": "上证50",
+        "exchange": "SSE",
+        "shares": 1.7658,
+        "target": "上证50",
+        "match_source": "code",
+        "nav": 1.331,
+        "aum": 2.35
+      },
+      "510850": {
+        "code": "510850",
+        "name": "工银上50",
+        "exchange": "SSE",
+        "shares": 0.437,
+        "target": "上证50",
+        "match_source": "code",
+        "nav": 3.4088,
+        "aum": 1.49
+      },
+      "512020": {
+        "code": "512020",
+        "name": "A500",
+        "exchange": "SSE",
+        "shares": 11.3301,
+        "target": "中证A500",
+        "match_source": "name",
+        "nav": 1.0734,
+        "aum": 12.16
+      },
+      "512050": {
+        "code": "512050",
+        "name": "A500E",
+        "exchange": "SSE",
+        "shares": 166.4899,
+        "target": "中证A500",
+        "match_source": "name",
+        "nav": 1.0037,
+        "aum": 167.11
+      },
+      "512080": {
+        "code": "512080",
+        "name": "A500中金",
+        "exchange": "SSE",
+        "shares": 7.0719,
+        "target": "中证A500",
+        "match_source": "name",
+        "nav": 1.0784,
+        "aum": 7.63
+      },
+      "512100": {
+        "code": "512100",
+        "name": "1000ETF",
+        "exchange": "SSE",
+        "shares": 311.0322,
+        "target": "中证1000",
+        "match_source": "code",
+        "nav": 2.4197,
+        "aum": 752.6
+      },
+      "512370": {
+        "code": "512370",
+        "name": "A500增指",
+        "exchange": "SSE",
+        "shares": 2.9331,
+        "target": "中证A500",
+        "match_source": "name",
+        "nav": 0.9927,
+        "aum": 2.91
+      },
+      "512400": {
+        "code": "512400",
+        "name": "有色ETF",
+        "exchange": "SSE",
+        "shares": 110.4404,
+        "target": "有色金属",
+        "match_source": "name",
+        "nav": 1.293,
+        "aum": 142.8
+      },
+      "512470": {
+        "code": "512470",
+        "name": "工有色GF",
+        "exchange": "SSE",
+        "shares": 1.5747,
+        "target": "有色金属",
+        "match_source": "name",
+        "nav": 0.7447,
+        "aum": 1.17
+      },
+      "512480": {
+        "code": "512480",
+        "name": "半导体",
+        "exchange": "SSE",
+        "shares": 216.1801,
+        "target": "半导体",
+        "match_source": "name",
+        "nav": 0.7278,
+        "aum": 157.34
+      },
+      "512500": {
+        "code": "512500",
+        "name": "中证500",
+        "exchange": "SSE",
+        "shares": 39.4001,
+        "target": "中证500",
+        "match_source": "name",
+        "nav": 3.601,
+        "aum": 141.88
+      },
+      "512760": {
+        "code": "512760",
+        "name": "芯片ETF",
+        "exchange": "SSE",
+        "shares": 99.8545,
+        "target": "芯片",
+        "match_source": "name",
+        "nav": 0.7824,
+        "aum": 78.13
+      },
+      "512940": {
+        "code": "512940",
+        "name": "有色矿业",
+        "exchange": "SSE",
+        "shares": 20.597,
+        "target": "有色金属",
+        "match_source": "name",
+        "nav": 0.5993,
+        "aum": 12.34
+      },
+      "513120": {
+        "code": "513120",
+        "name": "HK创新药",
+        "exchange": "SSE",
+        "shares": 139.2114,
+        "target": "创新药",
+        "match_source": "name",
+        "nav": 1.2638,
+        "aum": 175.94
+      },
+      "513310": {
+        "code": "513310",
+        "name": "中韩芯片",
+        "exchange": "SSE",
+        "shares": 28.1843,
+        "target": "芯片",
+        "match_source": "name",
+        "nav": 3.213,
+        "aum": 90.56
+      },
+      "515120": {
+        "code": "515120",
+        "name": "创新药",
+        "exchange": "SSE",
+        "shares": 152.3199,
+        "target": "创新药",
+        "match_source": "name",
+        "nav": 0.5779,
+        "aum": 88.03
+      },
+      "515370": {
+        "code": "515370",
+        "name": "中证光伏",
+        "exchange": "SSE",
+        "shares": 10.5171,
+        "target": "光伏",
+        "match_source": "name",
+        "nav": 0.5869,
+        "aum": 6.17
+      },
+      "515540": {
+        "code": "515540",
+        "name": "有色PY",
+        "exchange": "SSE",
+        "shares": 0.7308,
+        "target": "有色金属",
+        "match_source": "name",
+        "nav": 0.789,
+        "aum": 0.58
+      },
+      "515660": {
+        "code": "515660",
+        "name": "沪深300E",
+        "exchange": "SSE",
+        "shares": 5.9829,
+        "target": "沪深300",
+        "match_source": "name",
+        "nav": 4.9886,
+        "aum": 29.85
+      },
+      "515790": {
+        "code": "515790",
+        "name": "光伏ETF",
+        "exchange": "SSE",
+        "shares": 63.0349,
+        "target": "光伏",
+        "match_source": "name",
+        "nav": 0.6119,
+        "aum": 38.57
+      },
+      "516180": {
+        "code": "516180",
+        "name": "光伏产业",
+        "exchange": "SSE",
+        "shares": 1.5199,
+        "target": "光伏",
+        "match_source": "name",
+        "nav": 0.5068,
+        "aum": 0.77
+      },
+      "516230": {
+        "code": "516230",
+        "name": "光伏招商",
+        "exchange": "SSE",
+        "shares": 7.6692,
+        "target": "光伏",
+        "match_source": "name",
+        "nav": 0.5683,
+        "aum": 4.36
+      },
+      "516290": {
+        "code": "516290",
+        "name": "光伏基金",
+        "exchange": "SSE",
+        "shares": 8.272,
+        "target": "光伏",
+        "match_source": "name",
+        "nav": 0.3804,
+        "aum": 3.15
+      },
+      "516300": {
+        "code": "516300",
+        "name": "中证1000",
+        "exchange": "SSE",
+        "shares": 0.6501,
+        "target": "中证1000",
+        "match_source": "name",
+        "nav": 2.5299,
+        "aum": 1.64
+      },
+      "516350": {
+        "code": "516350",
+        "name": "芯片50",
+        "exchange": "SSE",
+        "shares": 14.5042,
+        "target": "芯片",
+        "match_source": "name",
+        "nav": 1.16,
+        "aum": 16.82
+      },
+      "516640": {
+        "code": "516640",
+        "name": "芯片龙头",
+        "exchange": "SSE",
+        "shares": 12.9448,
+        "target": "芯片",
+        "match_source": "name",
+        "nav": 1.0215,
+        "aum": 13.22
+      },
+      "516650": {
+        "code": "516650",
+        "name": "有色50",
+        "exchange": "SSE",
+        "shares": 44.2846,
+        "target": "有色金属",
+        "match_source": "name",
+        "nav": 1.3347,
+        "aum": 59.11
+      },
+      "516880": {
+        "code": "516880",
+        "name": "光伏50",
+        "exchange": "SSE",
+        "shares": 9.0394,
+        "target": "光伏",
+        "match_source": "name",
+        "nav": 0.524,
+        "aum": 4.74
+      },
+      "516920": {
+        "code": "516920",
+        "name": "芯片基金",
+        "exchange": "SSE",
+        "shares": 5.2496,
+        "target": "芯片",
+        "match_source": "name",
+        "nav": 0.9889,
+        "aum": 5.19
+      },
+      "517110": {
+        "code": "517110",
+        "name": "创新药HK",
+        "exchange": "SSE",
+        "shares": 9.811,
+        "target": "创新药",
+        "match_source": "name",
+        "nav": 0.7607,
+        "aum": 7.46
+      },
+      "517120": {
+        "code": "517120",
+        "name": "创新药50",
+        "exchange": "SSE",
+        "shares": 4.2297,
+        "target": "创新药",
+        "match_source": "name",
+        "nav": 0.7389,
+        "aum": 3.13
+      },
+      "517380": {
+        "code": "517380",
+        "name": "创新药AH",
+        "exchange": "SSE",
+        "shares": 24.8033,
+        "target": "创新药",
+        "match_source": "name",
+        "nav": 0.8497,
+        "aum": 21.08
+      },
+      "517400": {
+        "code": "517400",
+        "name": "黄金股票",
+        "exchange": "SSE",
+        "shares": 9.6579,
+        "target": "黄金",
+        "match_source": "name",
+        "nav": 1.2396,
+        "aum": 11.97
+      },
+      "517520": {
+        "code": "517520",
+        "name": "黄金股",
+        "exchange": "SSE",
+        "shares": 69.264,
+        "target": "黄金",
+        "match_source": "name",
+        "nav": 1.5656,
+        "aum": 108.44
+      },
+      "518660": {
+        "code": "518660",
+        "name": "工银黄金",
+        "exchange": "SSE",
+        "shares": 11.0235,
+        "target": "黄金",
+        "match_source": "name",
+        "nav": 7.4602,
+        "aum": 82.24
+      },
+      "518800": {
+        "code": "518800",
+        "name": "黄金基金",
+        "exchange": "SSE",
+        "shares": 40.7398,
+        "target": "黄金",
+        "match_source": "name",
+        "nav": 7.7866,
+        "aum": 317.22
+      },
+      "518850": {
+        "code": "518850",
+        "name": "黄金9999",
+        "exchange": "SSE",
+        "shares": 21.0638,
+        "target": "黄金",
+        "match_source": "name",
+        "nav": 7.5138,
+        "aum": 158.27
+      },
+      "518880": {
+        "code": "518880",
+        "name": "黄金ETF",
+        "exchange": "SSE",
+        "shares": 111.9204,
+        "target": "黄金",
+        "match_source": "name",
+        "nav": 7.427,
+        "aum": 831.23
+      },
+      "518890": {
+        "code": "518890",
+        "name": "中银黄金",
+        "exchange": "SSE",
+        "shares": 4.0405,
+        "target": "黄金",
+        "match_source": "name",
+        "nav": 7.4244,
+        "aum": 30.0
+      },
+      "520700": {
+        "code": "520700",
+        "name": "创新药WJ",
+        "exchange": "SSE",
+        "shares": 6.1908,
+        "target": "创新药",
+        "match_source": "name",
+        "nav": 1.5757,
+        "aum": 9.75
+      },
+      "520880": {
+        "code": "520880",
+        "name": "港创新药",
+        "exchange": "SSE",
+        "shares": 38.9762,
+        "target": "创新药",
+        "match_source": "name",
+        "nav": 0.4154,
+        "aum": 16.19
+      },
+      "560230": {
+        "code": "560230",
+        "name": "光伏富国",
+        "exchange": "SSE",
+        "shares": 0.8389,
+        "target": "光伏",
+        "match_source": "name",
+        "nav": 0.5469,
+        "aum": 0.46
+      },
+      "560290": {
+        "code": "560290",
+        "name": "景顺有色",
+        "exchange": "SSE",
+        "shares": 3.5869,
+        "target": "有色金属",
+        "match_source": "name",
+        "nav": 0.5907,
+        "aum": 2.12
+      },
+      "560310": {
+        "code": "560310",
+        "name": "光伏博时",
+        "exchange": "SSE",
+        "shares": 1.9112,
+        "target": "光伏",
+        "match_source": "name",
+        "nav": 0.5563,
+        "aum": 1.06
+      },
+      "560430": {
+        "code": "560430",
+        "name": "A500BOCI",
+        "exchange": "SSE",
+        "shares": 1.8157,
+        "target": "中证A500",
+        "match_source": "name",
+        "nav": 0.9738,
+        "aum": 1.77
+      },
+      "560470": {
+        "code": "560470",
+        "name": "有色E",
+        "exchange": "SSE",
+        "shares": 2.8634,
+        "target": "有色金属",
+        "match_source": "name",
+        "nav": 0.6577,
+        "aum": 1.88
+      },
+      "560490": {
+        "code": "560490",
+        "name": "华泰有色",
+        "exchange": "SSE",
+        "shares": 1.2348,
+        "target": "有色金属",
+        "match_source": "name",
+        "nav": 0.6862,
+        "aum": 0.85
+      },
+      "560510": {
+        "code": "560510",
+        "name": "中证A500",
+        "exchange": "SSE",
+        "shares": 25.8503,
+        "target": "中证A500",
+        "match_source": "name",
+        "nav": 0.974,
+        "aum": 25.18
+      },
+      "560530": {
+        "code": "560530",
+        "name": "A500ETF",
+        "exchange": "SSE",
+        "shares": 29.4462,
+        "target": "中证A500",
+        "match_source": "name",
+        "nav": 1.0024,
+        "aum": 29.52
+      },
+      "560570": {
+        "code": "560570",
+        "name": "A500低波",
+        "exchange": "SSE",
+        "shares": 14.5454,
+        "target": "中证A500",
+        "match_source": "name",
+        "nav": 1.0714,
+        "aum": 15.58
+      },
+      "560610": {
+        "code": "560610",
+        "name": "A500指数",
+        "exchange": "SSE",
+        "shares": 54.7399,
+        "target": "中证A500",
+        "match_source": "name",
+        "nav": 0.9733,
+        "aum": 53.28
+      },
+      "560630": {
+        "code": "560630",
+        "name": "机器人WJ",
+        "exchange": "SSE",
+        "shares": 1.5339,
+        "target": "机器人",
+        "match_source": "name",
+        "nav": 1.0216,
+        "aum": 1.57
+      },
+      "560750": {
+        "code": "560750",
+        "name": "A500申万",
+        "exchange": "SSE",
+        "shares": 0.5455,
+        "target": "中证A500",
+        "match_source": "name",
+        "nav": 1.1036,
+        "aum": 0.6
+      },
+      "560770": {
+        "code": "560770",
+        "name": "机器人ZS",
+        "exchange": "SSE",
+        "shares": 16.1413,
+        "target": "机器人",
+        "match_source": "name",
+        "nav": 0.8972,
+        "aum": 14.48
+      },
+      "560870": {
+        "code": "560870",
+        "name": "中银有色",
+        "exchange": "SSE",
+        "shares": 1.0735,
+        "target": "有色金属",
+        "match_source": "name",
+        "nav": 0.6618,
+        "aum": 0.71
+      },
+      "560900": {
+        "code": "560900",
+        "name": "创新药企",
+        "exchange": "SSE",
+        "shares": 1.7497,
+        "target": "创新药",
+        "match_source": "name",
+        "nav": 0.8298,
+        "aum": 1.45
+      },
+      "560970": {
+        "code": "560970",
+        "name": "有色金属",
+        "exchange": "SSE",
+        "shares": 0.5714,
+        "target": "有色金属",
+        "match_source": "name",
+        "nav": 0.6761,
+        "aum": 0.39
+      },
+      "560980": {
+        "code": "560980",
+        "name": "光伏龙头",
+        "exchange": "SSE",
+        "shares": 3.5552,
+        "target": "光伏",
+        "match_source": "name",
+        "nav": 0.4781,
+        "aum": 1.7
+      },
+      "561090": {
+        "code": "561090",
+        "name": "A500增",
+        "exchange": "SSE",
+        "shares": 2.1297,
+        "target": "中证A500",
+        "match_source": "name",
+        "nav": 1.0054,
+        "aum": 2.14
+      },
+      "561410": {
+        "code": "561410",
+        "name": "光伏工银",
+        "exchange": "SSE",
+        "shares": 1.6461,
+        "target": "光伏",
+        "match_source": "name",
+        "nav": 0.7078,
+        "aum": 1.17
+      },
+      "561680": {
+        "code": "561680",
+        "name": "A500红低",
+        "exchange": "SSE",
+        "shares": 2.9617,
+        "target": "中证A500",
+        "match_source": "name",
+        "nav": 1.0867,
+        "aum": 3.22
+      },
+      "561830": {
+        "code": "561830",
+        "name": "有色GTHT",
+        "exchange": "SSE",
+        "shares": 1.4157,
+        "target": "有色金属",
+        "match_source": "name",
+        "nav": 0.6946,
+        "aum": 0.98
+      },
+      "561980": {
+        "code": "561980",
+        "name": "芯片设备",
+        "exchange": "SSE",
+        "shares": 86.0555,
+        "target": "芯片",
+        "match_source": "name",
+        "nav": 0.5025,
+        "aum": 43.24
+      },
+      "562180": {
+        "code": "562180",
+        "name": "红低A500",
+        "exchange": "SSE",
+        "shares": 0.3315,
+        "target": "中证A500",
+        "match_source": "name",
+        "nav": 1.0903,
+        "aum": 0.36
+      },
+      "562210": {
+        "code": "562210",
+        "name": "光伏华宝",
+        "exchange": "SSE",
+        "shares": 1.7301,
+        "target": "光伏",
+        "match_source": "name",
+        "nav": 0.9367,
+        "aum": 1.62
+      },
+      "562360": {
+        "code": "562360",
+        "name": "机器人YH",
+        "exchange": "SSE",
+        "shares": 2.9947,
+        "target": "机器人",
+        "match_source": "name",
+        "nav": 0.968,
+        "aum": 2.9
+      },
+      "562500": {
+        "code": "562500",
+        "name": "机器人",
+        "exchange": "SSE",
+        "shares": 185.1569,
+        "target": "机器人",
+        "match_source": "name",
+        "nav": 0.8963,
+        "aum": 165.96
+      },
+      "562970": {
+        "code": "562970",
+        "name": "光伏E",
+        "exchange": "SSE",
+        "shares": 3.6645,
+        "target": "光伏",
+        "match_source": "name",
+        "nav": 0.7198,
+        "aum": 2.64
+      },
+      "563220": {
+        "code": "563220",
+        "name": "A500富国",
+        "exchange": "SSE",
+        "shares": 72.1101,
+        "target": "中证A500",
+        "match_source": "name",
+        "nav": 1.049,
+        "aum": 75.64
+      },
+      "563360": {
+        "code": "563360",
+        "name": "A500基金",
+        "exchange": "SSE",
+        "shares": 359.2699,
+        "target": "中证A500",
+        "match_source": "name",
+        "nav": 1.0627,
+        "aum": 381.8
+      },
+      "563500": {
+        "code": "563500",
+        "name": "A500华宝",
+        "exchange": "SSE",
+        "shares": 8.3796,
+        "target": "中证A500",
+        "match_source": "name",
+        "nav": 0.5166,
+        "aum": 4.33
+      },
+      "563510": {
+        "code": "563510",
+        "name": "A500红利",
+        "exchange": "SSE",
+        "shares": 2.9854,
+        "target": "中证A500",
+        "match_source": "name",
+        "nav": 1.1059,
+        "aum": 3.3
+      },
+      "563590": {
+        "code": "563590",
+        "name": "红利A500",
+        "exchange": "SSE",
+        "shares": 0.4094,
+        "target": "中证A500",
+        "match_source": "name",
+        "nav": 1.0699,
+        "aum": 0.44
+      },
+      "563630": {
+        "code": "563630",
+        "name": "A500指增",
+        "exchange": "SSE",
+        "shares": 0.4195,
+        "target": "中证A500",
+        "match_source": "name",
+        "nav": 1.0226,
+        "aum": 0.43
+      },
+      "563650": {
+        "code": "563650",
+        "name": "A500中证",
+        "exchange": "SSE",
+        "shares": 1.1391,
+        "target": "中证A500",
+        "match_source": "name",
+        "nav": 1.0681,
+        "aum": 1.22
+      },
+      "563660": {
+        "code": "563660",
+        "name": "A500银河",
+        "exchange": "SSE",
+        "shares": 0.5409,
+        "target": "中证A500",
+        "match_source": "name",
+        "nav": 1.03,
+        "aum": 0.56
+      },
+      "563800": {
+        "code": "563800",
+        "name": "A500龙头",
+        "exchange": "SSE",
+        "shares": 110.6598,
+        "target": "中证A500",
+        "match_source": "name",
+        "nav": 1.0063,
+        "aum": 111.36
+      },
+      "563860": {
+        "code": "563860",
+        "name": "A500海富",
+        "exchange": "SSE",
+        "shares": 1.8284,
+        "target": "中证A500",
+        "match_source": "name",
+        "nav": 1.0851,
+        "aum": 1.98
+      },
+      "563880": {
+        "code": "563880",
+        "name": "A500添富",
+        "exchange": "SSE",
+        "shares": 15.53,
+        "target": "中证A500",
+        "match_source": "name",
+        "nav": 1.0415,
+        "aum": 16.17
+      },
+      "588000": {
+        "code": "588000",
+        "name": "科创50",
+        "exchange": "SSE",
+        "shares": 1069.7667,
+        "target": "科创50",
+        "match_source": "code",
+        "nav": 1.3073,
+        "aum": 1398.51
+      },
+      "588020": {
+        "code": "588020",
+        "name": "科创50E",
+        "exchange": "SSE",
+        "shares": 38.2737,
+        "target": "科创50",
+        "match_source": "name",
+        "nav": 0.4932,
+        "aum": 18.88
+      },
+      "588060": {
+        "code": "588060",
+        "name": "上证科创",
+        "exchange": "SSE",
+        "shares": 216.0714,
+        "target": "科创50",
+        "match_source": "name",
+        "nav": 0.7838,
+        "aum": 169.36
+      },
+      "588080": {
+        "code": "588080",
+        "name": "科创板50",
+        "exchange": "SSE",
+        "shares": 851.8663,
+        "target": "科创50",
+        "match_source": "name",
+        "nav": 1.2627,
+        "aum": 1075.65
+      },
+      "588170": {
+        "code": "588170",
+        "name": "科创半导",
+        "exchange": "SSE",
+        "shares": 923.8545,
+        "target": "科创半导体",
+        "match_source": "name",
+        "nav": 0.7022,
+        "aum": 648.73
+      },
+      "588180": {
+        "code": "588180",
+        "name": "科创50基",
+        "exchange": "SSE",
+        "shares": 10.5685,
+        "target": "科创50",
+        "match_source": "name",
+        "nav": 0.8061,
+        "aum": 8.52
+      },
+      "588190": {
+        "code": "588190",
+        "name": "科创100",
+        "exchange": "SSE",
+        "shares": 14.4762,
+        "target": "科创100",
+        "match_source": "name",
+        "nav": 1.2361,
+        "aum": 17.89
+      },
+      "588200": {
+        "code": "588200",
+        "name": "科创芯片",
+        "exchange": "SSE",
+        "shares": 458.5768,
+        "target": "科创芯片",
+        "match_source": "name",
+        "nav": 0.8204,
+        "aum": 376.22
+      },
+      "588210": {
+        "code": "588210",
+        "name": "科创100E",
+        "exchange": "SSE",
+        "shares": 3.5825,
+        "target": "科创100",
+        "match_source": "name",
+        "nav": 1.246,
+        "aum": 4.46
+      },
+      "588220": {
+        "code": "588220",
+        "name": "科创100F",
+        "exchange": "SSE",
+        "shares": 49.087,
+        "target": "科创100",
+        "match_source": "name",
+        "nav": 1.2324,
+        "aum": 60.49
+      },
+      "588280": {
+        "code": "588280",
+        "name": "科创五零",
+        "exchange": "SSE",
+        "shares": 6.0412,
+        "target": "科创50",
+        "match_source": "name",
+        "nav": 0.8854,
+        "aum": 5.35
+      },
+      "588290": {
+        "code": "588290",
+        "name": "芯片科创",
+        "exchange": "SSE",
+        "shares": 46.0469,
+        "target": "科创芯片",
+        "match_source": "name",
+        "nav": 0.8037,
+        "aum": 37.01
+      },
+      "588300": {
+        "code": "588300",
+        "name": "双创ETF",
+        "exchange": "SSE",
+        "shares": 19.8421,
+        "target": "双创50",
+        "match_source": "name",
+        "nav": 0.708,
+        "aum": 14.05
+      },
+      "588310": {
+        "code": "588310",
+        "name": "双创基金",
+        "exchange": "SSE",
+        "shares": 0.4144,
+        "target": "双创50",
+        "match_source": "name",
+        "nav": 0.73,
+        "aum": 0.3
+      },
+      "588330": {
+        "code": "588330",
+        "name": "双创龙头",
+        "exchange": "SSE",
+        "shares": 18.1374,
+        "target": "双创50",
+        "match_source": "name",
+        "nav": 0.6932,
+        "aum": 12.57
+      },
+      "588350": {
+        "code": "588350",
+        "name": "双创",
+        "exchange": "SSE",
+        "shares": 7.2255,
+        "target": "双创50",
+        "match_source": "name",
+        "nav": 1.0655,
+        "aum": 7.7
+      },
+      "588400": {
+        "code": "588400",
+        "name": "双创50",
+        "exchange": "SSE",
+        "shares": 29.016,
+        "target": "双创50",
+        "match_source": "name",
+        "nav": 0.6928,
+        "aum": 20.1
+      },
+      "588410": {
+        "code": "588410",
+        "name": "双创AI",
+        "exchange": "SSE",
+        "shares": 1.4125,
+        "target": "双创50",
+        "match_source": "name",
+        "nav": 0.8335,
+        "aum": 1.18
+      },
+      "588420": {
+        "code": "588420",
+        "name": "AI双创",
+        "exchange": "SSE",
+        "shares": 3.3965,
+        "target": "双创50",
+        "match_source": "name",
+        "nav": 0.8189,
+        "aum": 2.78
+      },
+      "588450": {
+        "code": "588450",
+        "name": "科创50增",
+        "exchange": "SSE",
+        "shares": 1.3257,
+        "target": "科创50",
+        "match_source": "name",
+        "nav": 1.5918,
+        "aum": 2.11
+      },
+      "588470": {
+        "code": "588470",
+        "name": "双创智能",
+        "exchange": "SSE",
+        "shares": 2.8991,
+        "target": "双创50",
+        "match_source": "name",
+        "nav": 0.5824,
+        "aum": 1.69
+      },
+      "588480": {
+        "code": "588480",
+        "name": "AI50双创",
+        "exchange": "SSE",
+        "shares": 2.5372,
+        "target": "双创50",
+        "match_source": "name",
+        "nav": 0.6282,
+        "aum": 1.59
+      },
+      "588490": {
+        "code": "588490",
+        "name": "双创AITK",
+        "exchange": "SSE",
+        "shares": 0.7676,
+        "target": "双创50",
+        "match_source": "name",
+        "nav": 0.8976,
+        "aum": 0.69
+      },
+      "588500": {
+        "code": "588500",
+        "name": "科创100Z",
+        "exchange": "SSE",
+        "shares": 0.7465,
+        "target": "科创100",
+        "match_source": "name",
+        "nav": 1.6411,
+        "aum": 1.23
+      },
+      "588510": {
+        "code": "588510",
+        "name": "智能双创",
+        "exchange": "SSE",
+        "shares": 3.5318,
+        "target": "双创50",
+        "match_source": "name",
+        "nav": 0.6009,
+        "aum": 2.12
+      },
+      "588560": {
+        "code": "588560",
+        "name": "双创智AI",
+        "exchange": "SSE",
+        "shares": 0.4649,
+        "target": "双创50",
+        "match_source": "name",
+        "nav": 0.9584,
+        "aum": 0.45
+      },
+      "588660": {
+        "code": "588660",
+        "name": "双创五零",
+        "exchange": "SSE",
+        "shares": 0.4734,
+        "target": "双创50",
+        "match_source": "name",
+        "nav": 1.1376,
+        "aum": 0.54
+      },
+      "588710": {
+        "code": "588710",
+        "name": "科半导体",
+        "exchange": "SSE",
+        "shares": 198.5488,
+        "target": "半导体",
+        "match_source": "name",
+        "nav": 0.7241,
+        "aum": 143.77
+      },
+      "588750": {
+        "code": "588750",
+        "name": "科创芯50",
+        "exchange": "SSE",
+        "shares": 23.6223,
+        "target": "科创芯片",
+        "match_source": "name",
+        "nav": 1.6447,
+        "aum": 38.85
+      },
+      "588780": {
+        "code": "588780",
+        "name": "芯片设计",
+        "exchange": "SSE",
+        "shares": 10.839,
+        "target": "芯片",
+        "match_source": "name",
+        "nav": 0.6691,
+        "aum": 7.25
+      },
+      "588800": {
+        "code": "588800",
+        "name": "科创100C",
+        "exchange": "SSE",
+        "shares": 20.9738,
+        "target": "科创100",
+        "match_source": "name",
+        "nav": 1.2221,
+        "aum": 25.63
+      },
+      "588810": {
+        "code": "588810",
+        "name": "科创板芯",
+        "exchange": "SSE",
+        "shares": 11.8265,
+        "target": "科创芯片",
+        "match_source": "name",
+        "nav": 0.8812,
+        "aum": 10.42
+      },
+      "588840": {
+        "code": "588840",
+        "name": "50科创",
+        "exchange": "SSE",
+        "shares": 1.0624,
+        "target": "科创50",
+        "match_source": "name",
+        "nav": 1.1429,
+        "aum": 1.21
+      },
+      "588870": {
+        "code": "588870",
+        "name": "科创50指",
+        "exchange": "SSE",
+        "shares": 17.6955,
+        "target": "科创50",
+        "match_source": "name",
+        "nav": 1.2589,
+        "aum": 22.28
+      },
+      "588880": {
+        "code": "588880",
+        "name": "科创指数",
+        "exchange": "SSE",
+        "shares": 1.2937,
+        "target": "科创50",
+        "match_source": "name",
+        "nav": 1.2304,
+        "aum": 1.59
+      },
+      "588890": {
+        "code": "588890",
+        "name": "科创芯",
+        "exchange": "SSE",
+        "shares": 25.2843,
+        "target": "科创芯片",
+        "match_source": "name",
+        "nav": 0.9329,
+        "aum": 23.59
+      },
+      "588900": {
+        "code": "588900",
+        "name": "科创100S",
+        "exchange": "SSE",
+        "shares": 4.0078,
+        "target": "科创100",
+        "match_source": "name",
+        "nav": 1.2793,
+        "aum": 5.13
+      },
+      "588920": {
+        "code": "588920",
+        "name": "KC芯片",
+        "exchange": "SSE",
+        "shares": 3.7688,
+        "target": "芯片",
+        "match_source": "name",
+        "nav": 0.7929,
+        "aum": 2.99
+      },
+      "588990": {
+        "code": "588990",
+        "name": "科芯片",
+        "exchange": "SSE",
+        "shares": 2.4775,
+        "target": "芯片",
+        "match_source": "name",
+        "nav": 2.5917,
+        "aum": 6.42
+      },
+      "589020": {
+        "code": "589020",
+        "name": "KC半导体",
+        "exchange": "SSE",
+        "shares": 69.1244,
+        "target": "半导体",
+        "match_source": "name",
+        "nav": 0.8541,
+        "aum": 59.04
+      },
+      "589100": {
+        "code": "589100",
+        "name": "国泰芯片",
+        "exchange": "SSE",
+        "shares": 9.8344,
+        "target": "芯片",
+        "match_source": "name",
+        "nav": 0.6363,
+        "aum": 6.26
+      },
+      "589120": {
+        "code": "589120",
+        "name": "创新药基",
+        "exchange": "SSE",
+        "shares": 13.4162,
+        "target": "创新药",
+        "match_source": "name",
+        "nav": 0.6626,
+        "aum": 8.89
+      },
+      "589130": {
+        "code": "589130",
+        "name": "科创芯易",
+        "exchange": "SSE",
+        "shares": 34.4978,
+        "target": "科创芯片",
+        "match_source": "name",
+        "nav": 0.9815,
+        "aum": 33.86
+      },
+      "589160": {
+        "code": "589160",
+        "name": "科芯片GF",
+        "exchange": "SSE",
+        "shares": 3.203,
+        "target": "芯片",
+        "match_source": "name",
+        "nav": 0.8957,
+        "aum": 2.87
+      },
+      "589190": {
+        "code": "589190",
+        "name": "科创芯基",
+        "exchange": "SSE",
+        "shares": 31.3356,
+        "target": "科创芯片",
+        "match_source": "name",
+        "nav": 0.4494,
+        "aum": 14.08
+      },
+      "589260": {
+        "code": "589260",
+        "name": "科创芯设",
+        "exchange": "SSE",
+        "shares": 3.2216,
+        "target": "科创芯片",
+        "match_source": "name",
+        "nav": 0.8431,
+        "aum": 2.72
+      },
+      "589270": {
+        "code": "589270",
+        "name": "科创100Q",
+        "exchange": "SSE",
+        "shares": 0.2752,
+        "target": "科创100",
+        "match_source": "name",
+        "nav": 0.7825,
+        "aum": 0.22
+      },
+      "589290": {
+        "code": "589290",
+        "name": "芯片主题",
+        "exchange": "SSE",
+        "shares": 1.8385,
+        "target": "芯片",
+        "match_source": "name",
+        "nav": 0.5347,
+        "aum": 0.98
+      },
+      "589350": {
+        "code": "589350",
+        "name": "科芯片指",
+        "exchange": "SSE",
+        "shares": 3.3028,
+        "target": "芯片",
+        "match_source": "name",
+        "nav": 0.5202,
+        "aum": 1.72
+      },
+      "589360": {
+        "code": "589360",
+        "name": "科创50GT",
+        "exchange": "SSE",
+        "shares": 28.3717,
+        "target": "科创50",
+        "match_source": "name",
+        "nav": 0.6378,
+        "aum": 18.1
+      },
+      "589430": {
+        "code": "589430",
+        "name": "科芯片设",
+        "exchange": "SSE",
+        "shares": 1.1285,
+        "target": "芯片",
+        "match_source": "name",
+        "nav": 0.6837,
+        "aum": 0.77
+      },
+      "589610": {
+        "code": "589610",
+        "name": "芯片指数",
+        "exchange": "SSE",
+        "shares": 1.2203,
+        "target": "芯片",
+        "match_source": "name",
+        "nav": 0.8981,
+        "aum": 1.1
+      },
+      "589720": {
+        "code": "589720",
+        "name": "科创新药",
+        "exchange": "SSE",
+        "shares": 49.0682,
+        "target": "创新药",
+        "match_source": "name",
+        "nav": 0.7175,
+        "aum": 35.21
+      },
+      "158011": {
+        "code": "158011",
+        "name": "创业板软件ETF国泰",
+        "exchange": "SZSE",
+        "shares": 0.5234,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.857,
+        "aum": 0.45
+      },
+      "158025": {
+        "code": "158025",
+        "name": "创业板成长ETF鹏华",
+        "exchange": "SZSE",
+        "shares": 1.6408,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.6005,
+        "aum": 0.99
+      },
+      "158031": {
+        "code": "158031",
+        "name": "创业板人工智能ETF易方达",
+        "exchange": "SZSE",
+        "shares": 1.7597,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.5948,
+        "aum": 1.05
+      },
+      "158037": {
+        "code": "158037",
+        "name": "机器人ETF博时",
+        "exchange": "SZSE",
+        "shares": 8.8839,
+        "target": "机器人",
+        "match_source": "name",
+        "nav": 1.07,
+        "aum": 9.51
+      },
+      "158041": {
+        "code": "158041",
+        "name": "创业板算力ETF华夏",
+        "exchange": "SZSE",
+        "shares": 20.4239,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.6043,
+        "aum": 12.34
+      },
+      "158049": {
+        "code": "158049",
+        "name": "创业板算力ETF广发",
+        "exchange": "SZSE",
+        "shares": 23.4051,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.5742,
+        "aum": 13.44
+      },
+      "158050": {
+        "code": "158050",
+        "name": "创业板算力ETF易方达",
+        "exchange": "SZSE",
+        "shares": 31.8445,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.585,
+        "aum": 18.63
+      },
+      "158052": {
+        "code": "158052",
+        "name": "创业板金融科技ETF景顺",
+        "exchange": "SZSE",
+        "shares": 0.54,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.9616,
+        "aum": 0.52
+      },
+      "158053": {
+        "code": "158053",
+        "name": "创业板算力ETF大成",
+        "exchange": "SZSE",
+        "shares": 4.0337,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.5727,
+        "aum": 2.31
+      },
+      "158055": {
+        "code": "158055",
+        "name": "创业板算力ETF国泰",
+        "exchange": "SZSE",
+        "shares": 6.3137,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.6751,
+        "aum": 4.26
+      },
+      "158056": {
+        "code": "158056",
+        "name": "创业板算力ETF嘉实",
+        "exchange": "SZSE",
+        "shares": 3.7868,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.571,
+        "aum": 2.16
+      },
+      "158057": {
+        "code": "158057",
+        "name": "创业板算力ETF鹏华",
+        "exchange": "SZSE",
+        "shares": 4.4607,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.5779,
+        "aum": 2.58
+      },
+      "158058": {
+        "code": "158058",
+        "name": "创业板金融科技ETF华泰柏瑞",
+        "exchange": "SZSE",
+        "shares": 0.8486,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.9649,
+        "aum": 0.82
+      },
+      "158059": {
+        "code": "158059",
+        "name": "创业板算力ETF富国",
+        "exchange": "SZSE",
+        "shares": 2.7854,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.5973,
+        "aum": 1.66
+      },
+      "158060": {
+        "code": "158060",
+        "name": "创业板金融科技ETF长城",
+        "exchange": "SZSE",
+        "shares": 0.1216,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 1.0151,
+        "aum": 0.12
+      },
+      "158061": {
+        "code": "158061",
+        "name": "创业板算力ETF天弘",
+        "exchange": "SZSE",
+        "shares": 5.4207,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.6051,
+        "aum": 3.28
+      },
+      "158062": {
+        "code": "158062",
+        "name": "创业板金融科技ETF建信",
+        "exchange": "SZSE",
+        "shares": 0.6033,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.9639,
+        "aum": 0.58
+      },
+      "158063": {
+        "code": "158063",
+        "name": "创业板算力ETF南方",
+        "exchange": "SZSE",
+        "shares": 5.2142,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.5666,
+        "aum": 2.95
+      },
+      "158067": {
+        "code": "158067",
+        "name": "创业板金融科技ETF万家",
+        "exchange": "SZSE",
+        "shares": 0.5945,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.9564,
+        "aum": 0.57
+      },
+      "158072": {
+        "code": "158072",
+        "name": "创业板软件ETF南方",
+        "exchange": "SZSE",
+        "shares": 0.2619,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.9592,
+        "aum": 0.25
+      },
+      "158078": {
+        "code": "158078",
+        "name": "创业板电池ETF华宝",
+        "exchange": "SZSE",
+        "shares": 0.6047,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.9027,
+        "aum": 0.55
+      },
+      "158079": {
+        "code": "158079",
+        "name": "创业板电池ETF华安",
+        "exchange": "SZSE",
+        "shares": 0.7576,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.9314,
+        "aum": 0.71
+      },
+      "158081": {
+        "code": "158081",
+        "name": "创业板电池ETF永赢",
+        "exchange": "SZSE",
+        "shares": 0.2368,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.8691,
+        "aum": 0.21
+      },
+      "158082": {
+        "code": "158082",
+        "name": "创业板电池ETF银华",
+        "exchange": "SZSE",
+        "shares": 0.2674,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.9049,
+        "aum": 0.24
+      },
+      "158088": {
+        "code": "158088",
+        "name": "创业板电池ETF博时",
+        "exchange": "SZSE",
+        "shares": 0.3179,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.9784,
+        "aum": 0.31
+      },
+      "158091": {
+        "code": "158091",
+        "name": "创业板电池ETF汇添富",
+        "exchange": "SZSE",
+        "shares": 0.6359,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.9906,
+        "aum": 0.63
+      },
+      "158109": {
+        "code": "158109",
+        "name": "创业板成长ETF南方",
+        "exchange": "SZSE",
+        "shares": 1.8838,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.9549,
+        "aum": 1.8
+      },
+      "159009": {
+        "code": "159009",
+        "name": "创业板新能源ETF易方达",
+        "exchange": "SZSE",
+        "shares": 2.0139,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.6254,
+        "aum": 1.26
+      },
+      "159029": {
+        "code": "159029",
+        "name": "有色ETF广发",
+        "exchange": "SZSE",
+        "shares": 3.0813,
+        "target": "有色金属",
+        "match_source": "name",
+        "nav": 0.6591,
+        "aum": 2.03
+      },
+      "159039": {
+        "code": "159039",
+        "name": "机器人ETF华安",
+        "exchange": "SZSE",
+        "shares": 11.8646,
+        "target": "机器人",
+        "match_source": "name",
+        "nav": 0.8574,
+        "aum": 10.17
+      },
+      "159048": {
+        "code": "159048",
+        "name": "机器人ETF大成",
+        "exchange": "SZSE",
+        "shares": 2.098,
+        "target": "机器人",
+        "match_source": "name",
+        "nav": 0.8883,
+        "aum": 1.86
+      },
+      "159049": {
+        "code": "159049",
+        "name": "有色ETF工银",
+        "exchange": "SZSE",
+        "shares": 0.5607,
+        "target": "有色金属",
+        "match_source": "name",
+        "nav": 0.7296,
+        "aum": 0.41
+      },
+      "159050": {
+        "code": "159050",
+        "name": "机器人ETF广发",
+        "exchange": "SZSE",
+        "shares": 8.567,
+        "target": "机器人",
+        "match_source": "name",
+        "nav": 0.8813,
+        "aum": 7.55
+      },
+      "159069": {
+        "code": "159069",
+        "name": "创业板新能源ETF华泰柏瑞",
+        "exchange": "SZSE",
+        "shares": 0.5477,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.7289,
+        "aum": 0.4
+      },
+      "159076": {
+        "code": "159076",
+        "name": "创业板新能源ETF华宝",
+        "exchange": "SZSE",
+        "shares": 2.3237,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.6093,
+        "aum": 1.42
+      },
+      "159107": {
+        "code": "159107",
+        "name": "创业板软件ETF富国",
+        "exchange": "SZSE",
+        "shares": 8.6782,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.6509,
+        "aum": 5.65
+      },
+      "159122": {
+        "code": "159122",
+        "name": "创业板新能源ETF富国",
+        "exchange": "SZSE",
+        "shares": 0.6916,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.6389,
+        "aum": 0.44
+      },
+      "159123": {
+        "code": "159123",
+        "name": "光伏ETF嘉实",
+        "exchange": "SZSE",
+        "shares": 4.5605,
+        "target": "光伏",
+        "match_source": "name",
+        "nav": 0.6574,
+        "aum": 3.0
+      },
+      "159149": {
+        "code": "159149",
+        "name": "创业板新能源ETF工银",
+        "exchange": "SZSE",
+        "shares": 0.6452,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.6116,
+        "aum": 0.39
+      },
+      "159157": {
+        "code": "159157",
+        "name": "有色金属ETF天弘",
+        "exchange": "SZSE",
+        "shares": 70.8276,
+        "target": "有色金属",
+        "match_source": "name",
+        "nav": 0.6011,
+        "aum": 42.57
+      },
+      "159163": {
+        "code": "159163",
+        "name": "有色ETF泰康",
+        "exchange": "SZSE",
+        "shares": 2.7181,
+        "target": "有色金属",
+        "match_source": "name",
+        "nav": null,
+        "aum": null
+      },
+      "159168": {
+        "code": "159168",
+        "name": "有色ETF富国",
+        "exchange": "SZSE",
+        "shares": 4.6646,
+        "target": "有色金属",
+        "match_source": "name",
+        "nav": 0.6264,
+        "aum": 2.92
+      },
+      "159187": {
+        "code": "159187",
+        "name": "创业板新能源ETF景顺",
+        "exchange": "SZSE",
+        "shares": 0.6218,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.607,
+        "aum": 0.38
+      },
+      "159190": {
+        "code": "159190",
+        "name": "创业板新能源ETF天弘",
+        "exchange": "SZSE",
+        "shares": 0.6607,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.6063,
+        "aum": 0.4
+      },
+      "159205": {
+        "code": "159205",
+        "name": "创业板ETF东财",
+        "exchange": "SZSE",
+        "shares": 24.8106,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 1.0799,
+        "aum": 26.79
+      },
+      "159211": {
+        "code": "159211",
+        "name": "深证100ETF富国",
+        "exchange": "SZSE",
+        "shares": 0.2568,
+        "target": "深证100",
+        "match_source": "name",
+        "nav": 1.0402,
+        "aum": 0.27
+      },
+      "159213": {
+        "code": "159213",
+        "name": "机器人ETF汇添富",
+        "exchange": "SZSE",
+        "shares": 4.9624,
+        "target": "机器人",
+        "match_source": "name",
+        "nav": 1.083,
+        "aum": 5.37
+      },
+      "159215": {
+        "code": "159215",
+        "name": "A500ETF平安",
+        "exchange": "SZSE",
+        "shares": 8.7458,
+        "target": "中证A500",
+        "match_source": "name",
+        "nav": 1.0843,
+        "aum": 9.48
+      },
+      "159216": {
+        "code": "159216",
+        "name": "深证100ETF大成",
+        "exchange": "SZSE",
+        "shares": 0.1705,
+        "target": "深证100",
+        "match_source": "name",
+        "nav": 1.0651,
+        "aum": 0.18
+      },
+      "159217": {
+        "code": "159217",
+        "name": "港股通创新药ETF工银",
+        "exchange": "SZSE",
+        "shares": 35.5616,
+        "target": "创新药",
+        "match_source": "name",
+        "nav": 1.0992,
+        "aum": 39.09
+      },
+      "159219": {
+        "code": "159219",
+        "name": "深证100ETF融通",
+        "exchange": "SZSE",
+        "shares": 0.5439,
+        "target": "深证100",
+        "match_source": "name",
+        "nav": 0.9869,
+        "aum": 0.54
+      },
+      "159242": {
+        "code": "159242",
+        "name": "创业板人工智能ETF大成",
+        "exchange": "SZSE",
+        "shares": 3.2628,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 1.2735,
+        "aum": 4.16
+      },
+      "159243": {
+        "code": "159243",
+        "name": "创业板人工智能ETF招商",
+        "exchange": "SZSE",
+        "shares": 2.0203,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.7733,
+        "aum": 1.56
+      },
+      "159246": {
+        "code": "159246",
+        "name": "创业板人工智能ETF富国",
+        "exchange": "SZSE",
+        "shares": 27.7166,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.7066,
+        "aum": 19.58
+      },
+      "159247": {
+        "code": "159247",
+        "name": "创业板ETF汇添富",
+        "exchange": "SZSE",
+        "shares": 23.4998,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.6626,
+        "aum": 15.57
+      },
+      "159256": {
+        "code": "159256",
+        "name": "创业板软件ETF华夏",
+        "exchange": "SZSE",
+        "shares": 5.8718,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.7154,
+        "aum": 4.2
+      },
+      "159258": {
+        "code": "159258",
+        "name": "机器人ETF南方",
+        "exchange": "SZSE",
+        "shares": 13.1227,
+        "target": "机器人",
+        "match_source": "name",
+        "nav": 1.0161,
+        "aum": 13.33
+      },
+      "159261": {
+        "code": "159261",
+        "name": "创业板新能源ETF鹏华",
+        "exchange": "SZSE",
+        "shares": 0.4981,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.9884,
+        "aum": 0.49
+      },
+      "159270": {
+        "code": "159270",
+        "name": "创业板200ETF南方",
+        "exchange": "SZSE",
+        "shares": 0.9076,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.8845,
+        "aum": 0.8
+      },
+      "159272": {
+        "code": "159272",
+        "name": "机器人ETF富国",
+        "exchange": "SZSE",
+        "shares": 40.3216,
+        "target": "机器人",
+        "match_source": "name",
+        "nav": 0.8303,
+        "aum": 33.48
+      },
+      "159278": {
+        "code": "159278",
+        "name": "机器人ETF鹏华",
+        "exchange": "SZSE",
+        "shares": 23.2155,
+        "target": "机器人",
+        "match_source": "name",
+        "nav": 0.9756,
+        "aum": 22.65
+      },
+      "159279": {
+        "code": "159279",
+        "name": "创业板人工智能ETF华安",
+        "exchange": "SZSE",
+        "shares": 2.3139,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.8523,
+        "aum": 1.97
+      },
+      "159286": {
+        "code": "159286",
+        "name": "港股通创新药ETF鹏华",
+        "exchange": "SZSE",
+        "shares": 6.6379,
+        "target": "创新药",
+        "match_source": "name",
+        "nav": 0.7008,
+        "aum": 4.65
+      },
+      "159287": {
+        "code": "159287",
+        "name": "创业板综ETF博时",
+        "exchange": "SZSE",
+        "shares": 1.3757,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.788,
+        "aum": 1.08
+      },
+      "159288": {
+        "code": "159288",
+        "name": "创业板综ETF银华",
+        "exchange": "SZSE",
+        "shares": 0.9617,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.7244,
+        "aum": 0.7
+      },
+      "159289": {
+        "code": "159289",
+        "name": "创业板综指ETF鹏华",
+        "exchange": "SZSE",
+        "shares": 0.639,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.7708,
+        "aum": 0.49
+      },
+      "159296": {
+        "code": "159296",
+        "name": "A500红利低波ETF华宝",
+        "exchange": "SZSE",
+        "shares": 0.2004,
+        "target": "中证A500",
+        "match_source": "name",
+        "nav": 1.0968,
+        "aum": 0.22
+      },
+      "159297": {
+        "code": "159297",
+        "name": "港股通创新药ETF南方",
+        "exchange": "SZSE",
+        "shares": 28.6542,
+        "target": "创新药",
+        "match_source": "name",
+        "nav": 0.6851,
+        "aum": 19.63
+      },
+      "159298": {
+        "code": "159298",
+        "name": "创业板50ETF大成",
+        "exchange": "SZSE",
+        "shares": 2.7428,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.7169,
+        "aum": 1.97
+      },
+      "159300": {
+        "code": "159300",
+        "name": "沪深300ETF富国",
+        "exchange": "SZSE",
+        "shares": 5.6076,
+        "target": "沪深300",
+        "match_source": "name",
+        "nav": 4.2663,
+        "aum": 23.92
+      },
+      "159310": {
+        "code": "159310",
+        "name": "芯片ETF天弘",
+        "exchange": "SZSE",
+        "shares": 5.1898,
+        "target": "芯片",
+        "match_source": "name",
+        "nav": 1.9967,
+        "aum": 10.36
+      },
+      "159315": {
+        "code": "159315",
+        "name": "黄金股ETF工银",
+        "exchange": "SZSE",
+        "shares": 2.0609,
+        "target": "黄金",
+        "match_source": "name",
+        "nav": 1.2904,
+        "aum": 2.66
+      },
+      "159316": {
+        "code": "159316",
+        "name": "港股通创新药ETF易方达",
+        "exchange": "SZSE",
+        "shares": 48.3334,
+        "target": "创新药",
+        "match_source": "name",
+        "nav": 1.0523,
+        "aum": 50.86
+      },
+      "159321": {
+        "code": "159321",
+        "name": "黄金股ETF华安",
+        "exchange": "SZSE",
+        "shares": 5.324,
+        "target": "黄金",
+        "match_source": "name",
+        "nav": 1.2015,
+        "aum": 6.4
+      },
+      "159322": {
+        "code": "159322",
+        "name": "黄金股ETF平安",
+        "exchange": "SZSE",
+        "shares": 1.3941,
+        "target": "黄金",
+        "match_source": "name",
+        "nav": 1.2637,
+        "aum": 1.76
+      },
+      "159325": {
+        "code": "159325",
+        "name": "半导体ETF南方",
+        "exchange": "SZSE",
+        "shares": 14.1692,
+        "target": "半导体",
+        "match_source": "name",
+        "nav": 0.7484,
+        "aum": 10.6
+      },
+      "159327": {
+        "code": "159327",
+        "name": "半导体设备ETF万家",
+        "exchange": "SZSE",
+        "shares": 28.2457,
+        "target": "半导体",
+        "match_source": "name",
+        "nav": 0.8107,
+        "aum": 22.9
+      },
+      "159330": {
+        "code": "159330",
+        "name": "沪深300ETF东财",
+        "exchange": "SZSE",
+        "shares": 7.318,
+        "target": "沪深300",
+        "match_source": "name",
+        "nav": 1.2302,
+        "aum": 9.0
+      },
+      "159337": {
+        "code": "159337",
+        "name": "中证500ETF东财",
+        "exchange": "SZSE",
+        "shares": 3.1571,
+        "target": "中证500",
+        "match_source": "name",
+        "nav": 1.4626,
+        "aum": 4.62
+      },
+      "159338": {
+        "code": "159338",
+        "name": "中证A500ETF国泰",
+        "exchange": "SZSE",
+        "shares": 252.9809,
+        "target": "中证A500",
+        "match_source": "name",
+        "nav": 1.0061,
+        "aum": 254.52
+      },
+      "159339": {
+        "code": "159339",
+        "name": "A500ETF银华",
+        "exchange": "SZSE",
+        "shares": 20.1209,
+        "target": "中证A500",
+        "match_source": "name",
+        "nav": 1.0182,
+        "aum": 20.49
+      },
+      "159351": {
+        "code": "159351",
+        "name": "A500ETF嘉实",
+        "exchange": "SZSE",
+        "shares": 83.7212,
+        "target": "中证A500",
+        "match_source": "name",
+        "nav": 0.9987,
+        "aum": 83.61
+      },
+      "159352": {
+        "code": "159352",
+        "name": "A500ETF南方",
+        "exchange": "SZSE",
+        "shares": 292.801,
+        "target": "中证A500",
+        "match_source": "name",
+        "nav": 1.0508,
+        "aum": 307.68
+      },
+      "159353": {
+        "code": "159353",
+        "name": "中证A500ETF景顺",
+        "exchange": "SZSE",
+        "shares": 36.7716,
+        "target": "中证A500",
+        "match_source": "name",
+        "nav": 1.0245,
+        "aum": 37.67
+      },
+      "159356": {
+        "code": "159356",
+        "name": "A500ETF万家",
+        "exchange": "SZSE",
+        "shares": 6.0812,
+        "target": "中证A500",
+        "match_source": "name",
+        "nav": 1.0744,
+        "aum": 6.53
+      },
+      "159357": {
+        "code": "159357",
+        "name": "A500ETF博时",
+        "exchange": "SZSE",
+        "shares": 12.5583,
+        "target": "中证A500",
+        "match_source": "name",
+        "nav": 1.0683,
+        "aum": 13.42
+      },
+      "159358": {
+        "code": "159358",
+        "name": "中证A500ETF大成",
+        "exchange": "SZSE",
+        "shares": 6.3811,
+        "target": "中证A500",
+        "match_source": "name",
+        "nav": 1.0923,
+        "aum": 6.97
+      },
+      "159359": {
+        "code": "159359",
+        "name": "A500ETF华安",
+        "exchange": "SZSE",
+        "shares": 6.5014,
+        "target": "中证A500",
+        "match_source": "name",
+        "nav": 1.0568,
+        "aum": 6.87
+      },
+      "159360": {
+        "code": "159360",
+        "name": "A500ETF天弘",
+        "exchange": "SZSE",
+        "shares": 10.7918,
+        "target": "中证A500",
+        "match_source": "name",
+        "nav": 1.0903,
+        "aum": 11.77
+      },
+      "159361": {
+        "code": "159361",
+        "name": "A500ETF易方达",
+        "exchange": "SZSE",
+        "shares": 249.5609,
+        "target": "中证A500",
+        "match_source": "name",
+        "nav": 1.0275,
+        "aum": 256.42
+      },
+      "159362": {
+        "code": "159362",
+        "name": "A500ETF工银",
+        "exchange": "SZSE",
+        "shares": 18.3518,
+        "target": "中证A500",
+        "match_source": "name",
+        "nav": null,
+        "aum": null
+      },
+      "159363": {
+        "code": "159363",
+        "name": "创业板人工智能ETF华宝",
+        "exchange": "SZSE",
+        "shares": 57.1217,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.7507,
+        "aum": 42.88
+      },
+      "159367": {
+        "code": "159367",
+        "name": "创业板50ETF华夏",
+        "exchange": "SZSE",
+        "shares": 4.5808,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 1.0158,
+        "aum": 4.65
+      },
+      "159368": {
+        "code": "159368",
+        "name": "创业板新能源ETF华夏",
+        "exchange": "SZSE",
+        "shares": 7.9858,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.4766,
+        "aum": 3.81
+      },
+      "159369": {
+        "code": "159369",
+        "name": "创业板50ETF易方达",
+        "exchange": "SZSE",
+        "shares": 11.8375,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.822,
+        "aum": 9.73
+      },
+      "159371": {
+        "code": "159371",
+        "name": "创业板50ETF富国",
+        "exchange": "SZSE",
+        "shares": 3.2422,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 1.0107,
+        "aum": 3.28
+      },
+      "159372": {
+        "code": "159372",
+        "name": "创业板50ETF万家",
+        "exchange": "SZSE",
+        "shares": 0.7545,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 1.0848,
+        "aum": 0.82
+      },
+      "159373": {
+        "code": "159373",
+        "name": "创业板50ETF嘉实",
+        "exchange": "SZSE",
+        "shares": 3.2256,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 1.0297,
+        "aum": 3.32
+      },
+      "159375": {
+        "code": "159375",
+        "name": "创业板50ETF国泰",
+        "exchange": "SZSE",
+        "shares": 5.996,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.4311,
+        "aum": 2.58
+      },
+      "159376": {
+        "code": "159376",
+        "name": "A500ETF浦银",
+        "exchange": "SZSE",
+        "shares": 0.4292,
+        "target": "中证A500",
+        "match_source": "name",
+        "nav": 1.0919,
+        "aum": 0.47
+      },
+      "159377": {
+        "code": "159377",
+        "name": "创业板医药ETF国泰",
+        "exchange": "SZSE",
+        "shares": 0.9513,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.9443,
+        "aum": 0.9
+      },
+      "159379": {
+        "code": "159379",
+        "name": "A500ETF融通",
+        "exchange": "SZSE",
+        "shares": 1.5882,
+        "target": "中证A500",
+        "match_source": "name",
+        "nav": 1.1346,
+        "aum": 1.8
+      },
+      "159380": {
+        "code": "159380",
+        "name": "A500ETF东财",
+        "exchange": "SZSE",
+        "shares": 1.818,
+        "target": "中证A500",
+        "match_source": "name",
+        "nav": 1.1275,
+        "aum": 2.05
+      },
+      "159381": {
+        "code": "159381",
+        "name": "创业板人工智能ETF华夏",
+        "exchange": "SZSE",
+        "shares": 19.5915,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.7122,
+        "aum": 13.95
+      },
+      "159382": {
+        "code": "159382",
+        "name": "创业板人工智能ETF南方",
+        "exchange": "SZSE",
+        "shares": 8.7106,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 1.5948,
+        "aum": 13.89
+      },
+      "159383": {
+        "code": "159383",
+        "name": "创业板50ETF华泰柏瑞",
+        "exchange": "SZSE",
+        "shares": 1.0009,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 1.017,
+        "aum": 1.02
+      },
+      "159386": {
+        "code": "159386",
+        "name": "A500ETF永赢",
+        "exchange": "SZSE",
+        "shares": 0.7587,
+        "target": "中证A500",
+        "match_source": "name",
+        "nav": 1.0581,
+        "aum": 0.8
+      },
+      "159387": {
+        "code": "159387",
+        "name": "创业板新能源ETF国泰",
+        "exchange": "SZSE",
+        "shares": 8.1919,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.5257,
+        "aum": 4.31
+      },
+      "159388": {
+        "code": "159388",
+        "name": "创业板人工智能ETF国泰",
+        "exchange": "SZSE",
+        "shares": 10.3674,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.616,
+        "aum": 6.39
+      },
+      "159393": {
+        "code": "159393",
+        "name": "沪深300ETF万家",
+        "exchange": "SZSE",
+        "shares": 1.0685,
+        "target": "沪深300",
+        "match_source": "name",
+        "nav": 4.2433,
+        "aum": 4.53
+      },
+      "159500": {
+        "code": "159500",
+        "name": "中证500ETF富国",
+        "exchange": "SZSE",
+        "shares": 2.7214,
+        "target": "中证500",
+        "match_source": "name",
+        "nav": 0.9617,
+        "aum": 2.62
+      },
+      "159505": {
+        "code": "159505",
+        "name": "国证2000ETF博时",
+        "exchange": "SZSE",
+        "shares": 0.221,
+        "target": "国证2000",
+        "match_source": "name",
+        "nav": 1.289,
+        "aum": 0.28
+      },
+      "159506": {
+        "code": "159506",
+        "name": "港股通创新药医疗ETF富国",
+        "exchange": "SZSE",
+        "shares": 18.9954,
+        "target": "创新药",
+        "match_source": "name",
+        "nav": 1.1991,
+        "aum": 22.78
+      },
+      "159510": {
+        "code": "159510",
+        "name": "沪深300价值ETF华夏",
+        "exchange": "SZSE",
+        "shares": 0.5413,
+        "target": "沪深300",
+        "match_source": "name",
+        "nav": 1.2202,
+        "aum": 0.66
+      },
+      "159516": {
+        "code": "159516",
+        "name": "半导体设备ETF国泰",
+        "exchange": "SZSE",
+        "shares": 577.8836,
+        "target": "半导体",
+        "match_source": "name",
+        "nav": 0.5056,
+        "aum": 292.18
+      },
+      "159521": {
+        "code": "159521",
+        "name": "国证2000ETF平安",
+        "exchange": "SZSE",
+        "shares": 0.2127,
+        "target": "国证2000",
+        "match_source": "name",
+        "nav": 1.0664,
+        "aum": 0.23
+      },
+      "159523": {
+        "code": "159523",
+        "name": "沪深300成长ETF华夏",
+        "exchange": "SZSE",
+        "shares": 0.8852,
+        "target": "沪深300",
+        "match_source": "name",
+        "nav": 0.9999,
+        "aum": 0.89
+      },
+      "159526": {
+        "code": "159526",
+        "name": "机器人ETF嘉实",
+        "exchange": "SZSE",
+        "shares": 5.5146,
+        "target": "机器人",
+        "match_source": "name",
+        "nav": 1.3333,
+        "aum": 7.35
+      },
+      "159530": {
+        "code": "159530",
+        "name": "机器人ETF易方达",
+        "exchange": "SZSE",
+        "shares": 162.7361,
+        "target": "机器人",
+        "match_source": "name",
+        "nav": 1.3758,
+        "aum": 223.89
+      },
+      "159541": {
+        "code": "159541",
+        "name": "创业板综ETF万家",
+        "exchange": "SZSE",
+        "shares": 0.8409,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 1.0579,
+        "aum": 0.89
+      },
+      "159543": {
+        "code": "159543",
+        "name": "国证2000ETF工银",
+        "exchange": "SZSE",
+        "shares": 0.622,
+        "target": "国证2000",
+        "match_source": "name",
+        "nav": 1.2231,
+        "aum": 0.76
+      },
+      "159551": {
+        "code": "159551",
+        "name": "机器人ETF国泰",
+        "exchange": "SZSE",
+        "shares": 2.9192,
+        "target": "机器人",
+        "match_source": "name",
+        "nav": 1.1683,
+        "aum": 3.41
+      },
+      "159558": {
+        "code": "159558",
+        "name": "半导体设备ETF易方达",
+        "exchange": "SZSE",
+        "shares": 221.5456,
+        "target": "半导体",
+        "match_source": "name",
+        "nav": 0.7942,
+        "aum": 175.95
+      },
+      "159559": {
+        "code": "159559",
+        "name": "机器人ETF景顺",
+        "exchange": "SZSE",
+        "shares": 17.0558,
+        "target": "机器人",
+        "match_source": "name",
+        "nav": 1.2437,
+        "aum": 21.21
+      },
+      "159560": {
+        "code": "159560",
+        "name": "芯片ETF景顺",
+        "exchange": "SZSE",
+        "shares": 4.4083,
+        "target": "芯片",
+        "match_source": "name",
+        "nav": 0.8092,
+        "aum": 3.57
+      },
+      "159562": {
+        "code": "159562",
+        "name": "黄金股ETF华夏",
+        "exchange": "SZSE",
+        "shares": 25.2313,
+        "target": "黄金",
+        "match_source": "name",
+        "nav": 1.7081,
+        "aum": 43.1
+      },
+      "159563": {
+        "code": "159563",
+        "name": "创业板综ETF华夏",
+        "exchange": "SZSE",
+        "shares": 0.3336,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 1.2721,
+        "aum": 0.42
+      },
+      "159567": {
+        "code": "159567",
+        "name": "港股创新药ETF银华",
+        "exchange": "SZSE",
+        "shares": 99.1073,
+        "target": "创新药",
+        "match_source": "name",
+        "nav": 0.6544,
+        "aum": 64.86
+      },
+      "159570": {
+        "code": "159570",
+        "name": "港股通创新药ETF汇添富",
+        "exchange": "SZSE",
+        "shares": 111.606,
+        "target": "创新药",
+        "match_source": "name",
+        "nav": 1.3547,
+        "aum": 151.19
+      },
+      "159571": {
+        "code": "159571",
+        "name": "创业板200ETF富国",
+        "exchange": "SZSE",
+        "shares": 0.2798,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 1.1296,
+        "aum": 0.32
+      },
+      "159572": {
+        "code": "159572",
+        "name": "创业板200ETF易方达",
+        "exchange": "SZSE",
+        "shares": 2.8975,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 1.1395,
+        "aum": 3.3
+      },
+      "159573": {
+        "code": "159573",
+        "name": "创业板200ETF华夏",
+        "exchange": "SZSE",
+        "shares": 1.0346,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 1.1459,
+        "aum": 1.19
+      },
+      "159575": {
+        "code": "159575",
+        "name": "创业板200ETF银华",
+        "exchange": "SZSE",
+        "shares": 0.1541,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 1.1065,
+        "aum": 0.17
+      },
+      "159576": {
+        "code": "159576",
+        "name": "深证100ETF广发",
+        "exchange": "SZSE",
+        "shares": 0.4801,
+        "target": "深证100",
+        "match_source": "name",
+        "nav": 1.1122,
+        "aum": 0.53
+      },
+      "159582": {
+        "code": "159582",
+        "name": "半导体ETF博时",
+        "exchange": "SZSE",
+        "shares": 13.4561,
+        "target": "半导体",
+        "match_source": "name",
+        "nav": 0.559,
+        "aum": 7.52
+      },
+      "159597": {
+        "code": "159597",
+        "name": "创业板成长ETF易方达",
+        "exchange": "SZSE",
+        "shares": 17.4526,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.469,
+        "aum": 8.19
+      },
+      "159599": {
+        "code": "159599",
+        "name": "芯片ETF东财",
+        "exchange": "SZSE",
+        "shares": 8.3232,
+        "target": "芯片",
+        "match_source": "name",
+        "nav": 1.9705,
+        "aum": 16.4
+      },
+      "159606": {
+        "code": "159606",
+        "name": "中证500成长ETF易方达",
+        "exchange": "SZSE",
+        "shares": 4.1622,
+        "target": "中证500",
+        "match_source": "name",
+        "nav": 1.1947,
+        "aum": 4.97
+      },
+      "159609": {
+        "code": "159609",
+        "name": "光伏ETF浦银",
+        "exchange": "SZSE",
+        "shares": 3.699,
+        "target": "光伏",
+        "match_source": "name",
+        "nav": 0.3568,
+        "aum": 1.32
+      },
+      "159617": {
+        "code": "159617",
+        "name": "中证500价值ETF华夏",
+        "exchange": "SZSE",
+        "shares": 0.2242,
+        "target": "中证500",
+        "match_source": "name",
+        "nav": 1.3658,
+        "aum": 0.31
+      },
+      "159618": {
+        "code": "159618",
+        "name": "光伏ETF华安",
+        "exchange": "SZSE",
+        "shares": 0.8613,
+        "target": "光伏",
+        "match_source": "name",
+        "nav": 0.4824,
+        "aum": 0.42
+      },
+      "159620": {
+        "code": "159620",
+        "name": "中证500成长ETF华夏",
+        "exchange": "SZSE",
+        "shares": 0.3514,
+        "target": "中证500",
+        "match_source": "name",
+        "nav": 1.0685,
+        "aum": 0.38
+      },
+      "159622": {
+        "code": "159622",
+        "name": "创新药ETF东财",
+        "exchange": "SZSE",
+        "shares": 7.906,
+        "target": "创新药",
+        "match_source": "name",
+        "nav": 1.1436,
+        "aum": 9.04
+      },
+      "159628": {
+        "code": "159628",
+        "name": "国证2000ETF万家",
+        "exchange": "SZSE",
+        "shares": 3.7128,
+        "target": "国证2000",
+        "match_source": "name",
+        "nav": 1.0909,
+        "aum": 4.05
+      },
+      "159629": {
+        "code": "159629",
+        "name": "中证1000ETF富国",
+        "exchange": "SZSE",
+        "shares": 12.6325,
+        "target": "中证1000",
+        "match_source": "name",
+        "nav": 2.4913,
+        "aum": 31.47
+      },
+      "159633": {
+        "code": "159633",
+        "name": "中证1000ETF易方达",
+        "exchange": "SZSE",
+        "shares": 13.7416,
+        "target": "中证1000",
+        "match_source": "name",
+        "nav": 2.5535,
+        "aum": 35.09
+      },
+      "159652": {
+        "code": "159652",
+        "name": "有色ETF汇添富",
+        "exchange": "SZSE",
+        "shares": 14.3732,
+        "target": "有色金属",
+        "match_source": "name",
+        "nav": 1.1835,
+        "aum": 17.01
+      },
+      "159656": {
+        "code": "159656",
+        "name": "沪深300成长ETF万家",
+        "exchange": "SZSE",
+        "shares": 2.0824,
+        "target": "沪深300",
+        "match_source": "name",
+        "nav": 0.8971,
+        "aum": 1.87
+      },
+      "159665": {
+        "code": "159665",
+        "name": "半导体龙头ETF工银",
+        "exchange": "SZSE",
+        "shares": 2.5158,
+        "target": "半导体",
+        "match_source": "name",
+        "nav": 1.6799,
+        "aum": 4.23
+      },
+      "159673": {
+        "code": "159673",
+        "name": "沪深300ETF鹏华",
+        "exchange": "SZSE",
+        "shares": 27.6353,
+        "target": "沪深300",
+        "match_source": "name",
+        "nav": 1.0983,
+        "aum": 30.35
+      },
+      "159681": {
+        "code": "159681",
+        "name": "创业板50ETF鹏华",
+        "exchange": "SZSE",
+        "shares": 15.5177,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.9464,
+        "aum": 14.69
+      },
+      "159682": {
+        "code": "159682",
+        "name": "创业板50ETF景顺",
+        "exchange": "SZSE",
+        "shares": 50.2331,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.935,
+        "aum": 46.97
+      },
+      "159690": {
+        "code": "159690",
+        "name": "有色矿业ETF招商",
+        "exchange": "SZSE",
+        "shares": 2.4616,
+        "target": "有色金属",
+        "match_source": "name",
+        "nav": 1.4104,
+        "aum": 3.47
+      },
+      "159706": {
+        "code": "159706",
+        "name": "深证100ETF华安",
+        "exchange": "SZSE",
+        "shares": 0.4289,
+        "target": "深证100",
+        "match_source": "name",
+        "nav": 0.673,
+        "aum": 0.29
+      },
+      "159716": {
+        "code": "159716",
+        "name": "深证100ETF华宝",
+        "exchange": "SZSE",
+        "shares": 0.5767,
+        "target": "深证100",
+        "match_source": "name",
+        "nav": 0.8102,
+        "aum": 0.47
+      },
+      "159721": {
+        "code": "159721",
+        "name": "深证100ETF永赢",
+        "exchange": "SZSE",
+        "shares": 0.7143,
+        "target": "深证100",
+        "match_source": "name",
+        "nav": 0.7618,
+        "aum": 0.54
+      },
+      "159748": {
+        "code": "159748",
+        "name": "创新药ETF富国",
+        "exchange": "SZSE",
+        "shares": 10.6569,
+        "target": "创新药",
+        "match_source": "name",
+        "nav": 0.811,
+        "aum": 8.64
+      },
+      "159770": {
+        "code": "159770",
+        "name": "机器人ETF天弘",
+        "exchange": "SZSE",
+        "shares": 58.7509,
+        "target": "机器人",
+        "match_source": "name",
+        "nav": 0.9302,
+        "aum": 54.65
+      },
+      "159773": {
+        "code": "159773",
+        "name": "创业板科技ETF华泰柏瑞",
+        "exchange": "SZSE",
+        "shares": 1.467,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.896,
+        "aum": 1.31
+      },
+      "159782": {
+        "code": "159782",
+        "name": "双创50ETF银华",
+        "exchange": "SZSE",
+        "shares": 9.8119,
+        "target": "双创50",
+        "match_source": "name",
+        "nav": 0.6832,
+        "aum": 6.7
+      },
+      "159801": {
+        "code": "159801",
+        "name": "芯片ETF广发",
+        "exchange": "SZSE",
+        "shares": 49.3712,
+        "target": "芯片",
+        "match_source": "name",
+        "nav": 0.7836,
+        "aum": 38.69
+      },
+      "159810": {
+        "code": "159810",
+        "name": "创业板ETF浦银",
+        "exchange": "SZSE",
+        "shares": 0.8548,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.8847,
+        "aum": 0.76
+      },
+      "159812": {
+        "code": "159812",
+        "name": "黄金ETF前海开源",
+        "exchange": "SZSE",
+        "shares": 1.7041,
+        "target": "黄金",
+        "match_source": "name",
+        "nav": 7.3978,
+        "aum": 12.61
+      },
+      "159813": {
+        "code": "159813",
+        "name": "半导体ETF鹏华",
+        "exchange": "SZSE",
+        "shares": 94.3872,
+        "target": "半导体",
+        "match_source": "name",
+        "nav": 0.5061,
+        "aum": 47.77
+      },
+      "159820": {
+        "code": "159820",
+        "name": "中证500ETF天弘",
+        "exchange": "SZSE",
+        "shares": 14.4641,
+        "target": "中证500",
+        "match_source": "name",
+        "nav": 1.11,
+        "aum": 16.06
+      },
+      "159821": {
+        "code": "159821",
+        "name": "创业板ETF中银证券",
+        "exchange": "SZSE",
+        "shares": 0.8802,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.8287,
+        "aum": 0.73
+      },
+      "159835": {
+        "code": "159835",
+        "name": "创新药ETF建信",
+        "exchange": "SZSE",
+        "shares": 3.525,
+        "target": "创新药",
+        "match_source": "name",
+        "nav": 0.5989,
+        "aum": 2.11
+      },
+      "159836": {
+        "code": "159836",
+        "name": "创业板300ETF天弘",
+        "exchange": "SZSE",
+        "shares": 1.5375,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.8507,
+        "aum": 1.31
+      },
+      "159845": {
+        "code": "159845",
+        "name": "中证1000ETF华夏",
+        "exchange": "SZSE",
+        "shares": 41.2843,
+        "target": "中证1000",
+        "match_source": "name",
+        "nav": 2.4831,
+        "aum": 102.51
+      },
+      "159857": {
+        "code": "159857",
+        "name": "光伏ETF天弘",
+        "exchange": "SZSE",
+        "shares": 21.1052,
+        "target": "光伏",
+        "match_source": "name",
+        "nav": 0.5245,
+        "aum": 11.07
+      },
+      "159858": {
+        "code": "159858",
+        "name": "创新药ETF南方",
+        "exchange": "SZSE",
+        "shares": 8.851,
+        "target": "创新药",
+        "match_source": "name",
+        "nav": 0.6261,
+        "aum": 5.54
+      },
+      "159863": {
+        "code": "159863",
+        "name": "光伏ETF鹏华",
+        "exchange": "SZSE",
+        "shares": 3.3673,
+        "target": "光伏",
+        "match_source": "name",
+        "nav": 0.4121,
+        "aum": 1.39
+      },
+      "159864": {
+        "code": "159864",
+        "name": "光伏ETF国泰",
+        "exchange": "SZSE",
+        "shares": 6.3553,
+        "target": "光伏",
+        "match_source": "name",
+        "nav": 0.4026,
+        "aum": 2.56
+      },
+      "159871": {
+        "code": "159871",
+        "name": "有色ETF银华",
+        "exchange": "SZSE",
+        "shares": 10.0873,
+        "target": "有色金属",
+        "match_source": "name",
+        "nav": 0.6974,
+        "aum": 7.03
+      },
+      "159876": {
+        "code": "159876",
+        "name": "有色ETF华宝",
+        "exchange": "SZSE",
+        "shares": 12.8938,
+        "target": "有色金属",
+        "match_source": "name",
+        "nav": 0.709,
+        "aum": 9.14
+      },
+      "159880": {
+        "code": "159880",
+        "name": "有色ETF鹏华",
+        "exchange": "SZSE",
+        "shares": 8.691,
+        "target": "有色金属",
+        "match_source": "name",
+        "nav": 0.6947,
+        "aum": 6.04
+      },
+      "159881": {
+        "code": "159881",
+        "name": "有色金属ETF国泰",
+        "exchange": "SZSE",
+        "shares": 1.905,
+        "target": "有色金属",
+        "match_source": "name",
+        "nav": 0.6651,
+        "aum": 1.27
+      },
+      "159901": {
+        "code": "159901",
+        "name": "深证100ETF易方达",
+        "exchange": "SZSE",
+        "shares": 12.1793,
+        "target": "深证100",
+        "match_source": "name",
+        "nav": 2.6092,
+        "aum": 31.78
+      },
+      "159907": {
+        "code": "159907",
+        "name": "国证2000ETF广发",
+        "exchange": "SZSE",
+        "shares": 2.152,
+        "target": "国证2000",
+        "match_source": "name",
+        "nav": 0.862,
+        "aum": 1.86
+      },
+      "159908": {
+        "code": "159908",
+        "name": "创业板ETF博时",
+        "exchange": "SZSE",
+        "shares": 5.2823,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 2.0751,
+        "aum": 10.96
+      },
+      "159915": {
+        "code": "159915",
+        "name": "创业板ETF易方达",
+        "exchange": "SZSE",
+        "shares": 651.5645,
+        "target": "创业板指",
+        "match_source": "code",
+        "nav": 2.2048,
+        "aum": 1436.57
+      },
+      "159919": {
+        "code": "159919",
+        "name": "沪深300ETF嘉实",
+        "exchange": "SZSE",
+        "shares": 212.5102,
+        "target": "沪深300",
+        "match_source": "code",
+        "nav": 4.154,
+        "aum": 882.77
+      },
+      "159922": {
+        "code": "159922",
+        "name": "中证500ETF嘉实",
+        "exchange": "SZSE",
+        "shares": 72.7468,
+        "target": "中证500",
+        "match_source": "name",
+        "nav": 2.5808,
+        "aum": 187.74
+      },
+      "159925": {
+        "code": "159925",
+        "name": "沪深300ETF南方",
+        "exchange": "SZSE",
+        "shares": 7.7792,
+        "target": "沪深300",
+        "match_source": "name",
+        "nav": 3.9091,
+        "aum": 30.41
+      },
+      "159934": {
+        "code": "159934",
+        "name": "黄金ETF易方达",
+        "exchange": "SZSE",
+        "shares": 40.3761,
+        "target": "黄金",
+        "match_source": "name",
+        "nav": 7.7593,
+        "aum": 313.29
+      },
+      "159935": {
+        "code": "159935",
+        "name": "中证500ETF景顺",
+        "exchange": "SZSE",
+        "shares": 0.2857,
+        "target": "中证500",
+        "match_source": "name",
+        "nav": 2.0057,
+        "aum": 0.57
+      },
+      "159937": {
+        "code": "159937",
+        "name": "黄金ETF博时",
+        "exchange": "SZSE",
+        "shares": 48.4942,
+        "target": "黄金",
+        "match_source": "name",
+        "nav": 7.4106,
+        "aum": 359.37
+      },
+      "159948": {
+        "code": "159948",
+        "name": "创业板ETF南方",
+        "exchange": "SZSE",
+        "shares": 16.697,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 2.4375,
+        "aum": 40.7
+      },
+      "159949": {
+        "code": "159949",
+        "name": "创业板50ETF华安",
+        "exchange": "SZSE",
+        "shares": 272.1379,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.9564,
+        "aum": 260.27
+      },
+      "159952": {
+        "code": "159952",
+        "name": "创业板ETF广发",
+        "exchange": "SZSE",
+        "shares": 182.4728,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 1.3387,
+        "aum": 244.28
+      },
+      "159956": {
+        "code": "159956",
+        "name": "创业板ETF建信",
+        "exchange": "SZSE",
+        "shares": 0.6098,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 1.397,
+        "aum": 0.85
+      },
+      "159957": {
+        "code": "159957",
+        "name": "创业板ETF华夏",
+        "exchange": "SZSE",
+        "shares": 22.0078,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 1.4459,
+        "aum": 31.82
+      },
+      "159958": {
+        "code": "159958",
+        "name": "创业板ETF工银",
+        "exchange": "SZSE",
+        "shares": 2.7491,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 1.3379,
+        "aum": 3.68
+      },
+      "159964": {
+        "code": "159964",
+        "name": "创业板ETF平安",
+        "exchange": "SZSE",
+        "shares": 2.6548,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 1.4512,
+        "aum": 3.85
+      },
+      "159966": {
+        "code": "159966",
+        "name": "创业板价值ETF华夏",
+        "exchange": "SZSE",
+        "shares": 6.354,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.4104,
+        "aum": 2.61
+      },
+      "159967": {
+        "code": "159967",
+        "name": "创业板成长ETF华夏",
+        "exchange": "SZSE",
+        "shares": 125.5291,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.4189,
+        "aum": 52.58
+      },
+      "159968": {
+        "code": "159968",
+        "name": "中证500ETF博时",
+        "exchange": "SZSE",
+        "shares": 0.653,
+        "target": "中证500",
+        "match_source": "name",
+        "nav": 8.398,
+        "aum": 5.48
+      },
+      "159971": {
+        "code": "159971",
+        "name": "创业板ETF富国",
+        "exchange": "SZSE",
+        "shares": 38.4002,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.7676,
+        "aum": 29.48
+      },
+      "159977": {
+        "code": "159977",
+        "name": "创业板ETF天弘",
+        "exchange": "SZSE",
+        "shares": 74.8987,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 1.1439,
+        "aum": 85.68
+      },
+      "159980": {
+        "code": "159980",
+        "name": "有色ETF大成",
+        "exchange": "SZSE",
+        "shares": 18.0482,
+        "target": "有色金属",
+        "match_source": "name",
+        "nav": 1.8459,
+        "aum": 33.32
+      },
+      "159982": {
+        "code": "159982",
+        "name": "中证500ETF鹏华",
+        "exchange": "SZSE",
+        "shares": 2.0221,
+        "target": "中证500",
+        "match_source": "name",
+        "nav": 1.728,
+        "aum": 3.49
+      },
+      "159991": {
+        "code": "159991",
+        "name": "创业板大盘ETF招商",
+        "exchange": "SZSE",
+        "shares": 1.5866,
+        "target": "创业板指",
+        "match_source": "name",
+        "nav": 0.4977,
+        "aum": 0.79
+      },
+      "159992": {
+        "code": "159992",
+        "name": "创新药ETF银华",
+        "exchange": "SZSE",
+        "shares": 174.0178,
+        "target": "创新药",
+        "match_source": "name",
+        "nav": 0.7736,
+        "aum": 134.62
+      },
+      "159995": {
+        "code": "159995",
+        "name": "芯片ETF华夏",
+        "exchange": "SZSE",
+        "shares": 260.3113,
+        "target": "芯片",
+        "match_source": "name",
+        "nav": 0.7879,
+        "aum": 205.1
+      }
     }
   },
   "fund_quality": {
@@ -279649,6 +283282,148 @@
       ],
       "tracked_nav_missing_count": 2,
       "unmatched_count": 1392,
+      "unmatched": [
+        {
+          "code": "510010",
+          "name": "治理ETF",
+          "exchange": "SSE",
+          "reason": "unmatched_name"
+        },
+        {
+          "code": "510020",
+          "name": "超大ETF",
+          "exchange": "SSE",
+          "reason": "unmatched_name"
+        },
+        {
+          "code": "510030",
+          "name": "价值ETF",
+          "exchange": "SSE",
+          "reason": "unmatched_name"
+        },
+        {
+          "code": "510040",
+          "name": "上证180E",
+          "exchange": "SSE",
+          "reason": "unmatched_name"
+        },
+        {
+          "code": "510060",
+          "name": "央企ETF",
+          "exchange": "SSE",
+          "reason": "unmatched_name"
+        },
+        {
+          "code": "510090",
+          "name": "ESG建信",
+          "exchange": "SSE",
+          "reason": "unmatched_name"
+        },
+        {
+          "code": "510130",
+          "name": "中盘ETF",
+          "exchange": "SSE",
+          "reason": "unmatched_name"
+        },
+        {
+          "code": "510140",
+          "name": "上证指",
+          "exchange": "SSE",
+          "reason": "unmatched_name"
+        },
+        {
+          "code": "510150",
+          "name": "消费ETF",
+          "exchange": "SSE",
+          "reason": "unmatched_name"
+        },
+        {
+          "code": "510160",
+          "name": "产业升级",
+          "exchange": "SSE",
+          "reason": "unmatched_name"
+        },
+        {
+          "code": "510170",
+          "name": "商品ETF",
+          "exchange": "SSE",
+          "reason": "unmatched_name"
+        },
+        {
+          "code": "510180",
+          "name": "180ETF",
+          "exchange": "SSE",
+          "reason": "unmatched_name"
+        },
+        {
+          "code": "510200",
+          "name": "上证券商",
+          "exchange": "SSE",
+          "reason": "unmatched_name"
+        },
+        {
+          "code": "510210",
+          "name": "综指ETF",
+          "exchange": "SSE",
+          "reason": "unmatched_name"
+        },
+        {
+          "code": "510230",
+          "name": "金融ETF",
+          "exchange": "SSE",
+          "reason": "unmatched_name"
+        },
+        {
+          "code": "510270",
+          "name": "国企ETF",
+          "exchange": "SSE",
+          "reason": "unmatched_name"
+        },
+        {
+          "code": "510290",
+          "name": "380ETF",
+          "exchange": "SSE",
+          "reason": "unmatched_name"
+        },
+        {
+          "code": "510320",
+          "name": "300中金",
+          "exchange": "SSE",
+          "reason": "unmatched_name"
+        },
+        {
+          "code": "510350",
+          "name": "工银300",
+          "exchange": "SSE",
+          "reason": "unmatched_name"
+        },
+        {
+          "code": "510360",
+          "name": "广发300",
+          "exchange": "SSE",
+          "reason": "unmatched_name"
+        }
+      ],
+      "inconsistencies": []
+    },
+    "2026-12-25": {
+      "date": "2026-12-25",
+      "status": "pending_review",
+      "exchanges": {
+        "SSE": true,
+        "SZSE": true
+      },
+      "tracked_fund_count": 345,
+      "target_count": 21,
+      "core_complete": true,
+      "core_missing": [],
+      "core_nav_missing": [],
+      "tracked_nav_missing": [
+        "159163",
+        "159362"
+      ],
+      "tracked_nav_missing_count": 2,
+      "unmatched_count": 1393,
       "unmatched": [
         {
           "code": "510010",
